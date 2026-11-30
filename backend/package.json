@@ -19,6 +19,7 @@
     "test:project-creation": "pnpm build && node scripts/test-project-creation.mjs",
     "test:project-personalization": "pnpm build && node scripts/test-project-personalization.mjs",
     "test:project-readiness": "pnpm build && node scripts/test-project-readiness.mjs",
+    "test:readiness-acceptance": "pnpm build && node scripts/accept-i08-p06.mjs",
     "test:project-rest": "pnpm build && node scripts/test-project-rest.mjs",
     "test:media-upload": "pnpm build && node scripts/test-media-upload.mjs",
     "test:media-cleanup": "pnpm build && node scripts/test-media-cleanup.mjs",

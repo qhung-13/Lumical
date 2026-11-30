@@ -1,28 +1,26 @@
 # LumiCal — Execution Roadmap
 
-Status: **Approved/frozen R04 dependency-driven plan for the new repository**. Governed by [Product Scope](PRODUCT_SCOPE.md), [Business Rules](BUSINESS_RULES.md), [Architecture](ARCHITECTURE.md) and [Development Workflow](DEV_WORKFLOW.md). Dates/team capacity are not invented. Milestones record observable acceptance, not permission to implement during this documentation task.
+Active planning revision **2026-11-23 (Asia/Saigon)**. Project Lead xác nhận Core MVP: **Calendar Studio → Preview → Independent Finalization → Recipient Sharing → Genuine AR**. Commerce/I17 P1 và optional P2 được giữ backlog. Không implementation, schema/migration, provider/device execution hoặc commit trong task planning này.
 
 ## 1. Completed planning baseline
 
-| Phase | State / evidence |
-| --- | --- |
-| R00 Discovery | DONE — discovery analysis complete; implementation uses the authority pack. |
-| R01 Design System | DONE — frozen v2 decisions packaged in DESIGN_SYSTEM.md. |
-| R02 Product Scope | DONE — approved PRODUCT_SCOPE.md. |
-| R03 Business Rules | DONE — approved BUSINESS_RULES.md with reviewed optional-events/image-AR correction. |
-| R04 Authority technical documentation | **DONE** — coordinated authority baseline reviewed, accepted and frozen after the final consistency patch. No application/repository is initialized. |
+R00–R04 là historical planning baseline; không reset acceptance/completion của I00–I07. [R04 original roadmap](../planning/history/R04-before-I08-I20-replanning/ROADMAP.md) được lưu byte-for-byte. Latest agreed SRS/SAD/Database DOCX và current Project Lead direction thay dependency `Order → Payment → Sharing → AR` bằng `Independent Finalized Version → Sharing → AR` **cho planning từ I08**. Đây là intentional scope revision, không accidental inconsistency.
+
+Technical authority Markdown/ADR vẫn chứa R04 paid-Order contracts và cần coordinated follow-up trước affected implementation. [Reconciliation and decision register](../planning/REPLANNING_I08_I20.md) phân biệt confirmed product direction, proposed API/DDL và unresolved technical/lifecycle decisions; không xin lại scope approval. [Older CR proposal](proposals/CR-LUMICAL-01/ROADMAP_PROPOSAL.md) là supporting history, không còn scope-approval blocker cho current planning.
+
+Current repo evidence: branch `main`, HEAD `c194b2c79180d001f1d5e68f025150df7ec89de3`. I07 P07 merge PR #60 và recovery/concurrency fix merge PR #61 hiện có trong Git; manual/common-gate/independent acceptance không được suy từ merge. [Evidence status](../planning/REPLANNING_I08_I20.md#a-current-planning-state).
 
 ## 2. Execution principles
 
-Each milestone requires reviewed ticket/contract/model and test evidence. VI/EN, themes, accessible feedback and private access begin with foundation, then are hardened later; they are not optional late additions. Schema starts as reviewed PostgreSQL migrations. P0 events are a product capability, optional per calendar; demo still shows one. All Order-ready work includes a genuine prepared AR target/reveal. The early spike selects technology, while final recipient integration occurs after paid snapshot/sharing exist. No P2 dependency blocks mandatory milestones.
+I00–I07 implementation/source/schema/applied migrations và milestone files giữ nguyên. New bounded Identity/Project deletion/Media retention adaptations nằm ở CR-S02/S04 và I11, không redo I02/I05/I06. Exactly 12 Months; 0–4 displayed images/tháng; zero Special Dates valid; Finalize cần ít nhất một Ready personal image toàn lịch, current reviewed saved revision và một genuine prepared target/reveal từ actual calendar image/region. AR readiness không đồng nghĩa Order/Payment readiness.
+
+Snapshot là insert/read immutable capture, no Order/Payment/Grant tự tạo; Working Project tiếp tục edit. V1 grants không chuyển sang V2. Revoke/rotate/disable chặn subsequent reads, kể cả target/media/fallback GET/HEAD/Range. Same-content camera-free fallback không thay genuine recognition acceptance. Existing Admin Templates (I04) và Account Status (I02) giữ P0.
 
 ## 3. Milestones
 
-**R1 I03 acceptance-timing revision, ready for coordinated review:** LEAD requests early feasibility/conditional technology
-selection rather than product-device acceptance at I03. [The revision record](../spikes/ar/I03-acceptance-boundary-revision.md)
-preserves original requirements, accepted risks, review provenance and V01–V12 owners/gates. I08/I09/I12 inherit the verification,
-including independent execution; no product requirement or other dependency is removed. The revised I03 row below is part
-of this pending review package, not a claim of I03 Done or downstream admission.
+### Preserved I00–I07 definitions
+
+Các row dưới giữ nguyên literal definitions/dependencies/deliverables/acceptance/non-goals từ pre-revision ROADMAP; old Order wording trong preservation boundary là lịch sử cần adaptation ở future plan, không current I08+ entitlement. Không reset statuses trong các milestone documents.
 
 | Milestone | Goal and scope | Dependencies | Deliverables | Acceptance gate | Explicit non-goals |
 | --- | --- | --- | --- | --- | --- |
@@ -34,68 +32,113 @@ of this pending review package, not a claim of I03 Done or downstream admission.
 | **I05 Calendar Project / Twelve Months** | Private Working/Archived ownership and exact year/month foundation | I02, I04 | Project create/read/edit/archive/restore/delete eligibility, twelve-Month persistence and list | Exactly twelve, owner isolation, captured Template survival, expected-version checks | Transfer ownership, freeze-on-order state, free-form editor |
 | **I06 Private Media Pipeline** | Backend-authorized Cloudinary adapter intake/finalization, scoped delivery and retention | I02, I01; Project attachment follows I05 | Media port/adapter, Pending/Ready states, private stream proxy, immutable keys/pinning tests | Actual private originals/derivatives denied anonymously; verified limits, duplicate finalize and no public private-media URLs | Public upload library, arbitrary remote fetch, storage-dependent business rules |
 | **I07 Studio Personalization** | Edit all Months, image/message, optional personal dates and one owner AR configuration | I05, I06, I03 selected approach | Guided forms/tools, media attachment, leap-date/event editing and AR authoring | All twelve editable; same photo reuse allowed; date optional; image/video/audio alternative and owned media checks | Twelve unique uploads requirement, holidays, event media, multi-target/advanced AR |
-| **I08 Preview + Readiness + Target Preparation** | Honest preview and separate readiness, chosen adapter's owner target preparation/preview | I07, I03 | Full/year+month preview/list alternative, immutable Ready target artifact, owner correct-content preview/fallback | Incomplete draft previewable; genuine prepared target ready; image+message accepted; zero-date Project can be Order-ready after review | Recipient publication, fake target-ready flag, print-fidelity claim |
-| **I09 Order Snapshot + Checkout** | Authoritative USD quote and immutable relational snapshot with correct media/target pins | I08, I01, I02 | Place Order/idempotency, snapshot/API, quantity/contact summary, unpaid cancellation, Waiting Fulfillment | Concurrent duplicate one Order, consistent reviewed revision/twelve Months, later edits do not alter content/price, no event gate | FX, discounts/tax/shipping fees, real shipment, paid cancellation/refund |
-| **I10 PayPal Sandbox Payment** | Durable bound attempts, backend verification, unique settlement and safe retry | I09 | PaymentGateway adapter, approval/return status UX, verified webhook inbox/jobs and status refresh | Genuine sandbox evidence, no browser/Admin mark-paid, repeated completion one settlement, uncertain status and failed/cancelled retry safe | Real money, refund/reconciliation platform |
-| **I11 Recipient Sharing + Fallback** | Paid immutable version, one owner grant/current generation and anonymous access | I10, I09, I06 | Create/rotate/revoke, fragment exchange/recipient cookie, safe projection/media/fallback | Unpaid cannot share; revoked/rotated/disabled access fails; archived existing share continuity; no Order/contact/account leak | Mutable draft share, contributor privileges, scan analytics |
-| **I12 AR Signature Experience** | Integrate selected recognition approach with genuine authorized ordered target reveal | I03, I08, I11 | Accessible camera/scanner states, ordered target/artifact mapping and same-content fallback | Supported mobile prepared scan correct content; wrong-user target denied; denied/unsupported fallback; prior Order stable after edit | Rich effects, simultaneous/multiple targets, required video-only reveal |
-| **I13 Admin Orders / Demo Fulfillment** | Least-privilege operational Order/payment view and audited simulated progression | I10, I09 | Purpose-bound ordered inspection, Waiting→Preparing→Demo complete, history and Order closure | Only Admin after verified payment; stale/skipped transition rejected; no draft editor or paid override | Logistics/carrier/real printing, blanket private media browser |
-| **I14 Account Views** | Integrated own Project/Order/payment/fulfillment history and returning workflows | I05, I09, I10, I13 | Owner lists/details, empty/error states, same-intent retry/reorder navigation | Own-only data, immutable snapshot display, logout cache clearing, working/archived continuity | Revenue dashboard/social feeds |
-| **I15 VI/EN / Theme Hardening** | Complete vocabulary and visual integration across required flows | I12, I13, I14; foundation from I00 | Full system/admin/payment/AR dictionaries, semantic theme checks | Both languages/themes across core journey, no price/state changes on language switch | UGC auto-translation, redesign of approved tokens |
-| **I16 Accessibility / Responsive Hardening** | Complete Design System common gate across real integrated views | I15 | axe results, manual keyboard/screen-reader/zoom/mobile evidence, visual baselines | 320px, 200%, focus/dialog/drawer/reduced motion/media alternative and both themes; exceptions reviewed | Claiming certification from automated test alone |
-| **I17 P1 Recovery / Notifications** | Deliver approved supporting work once P0 coherent | I16, I14, I13 | EmailSender recovery proof/reset/session invalidation; in-product consequential notices | Single-use expiry/non-enumeration, successful reset revokes sessions, deduplicated useful notices | Marketing email, email verification/change, every-edit notifications |
-| **I18 P2 Stretch (optional)** | Separately approved wishes/editorial/richer AR or insights, capacity permitting | Stable P0; I17 or approved P1 deferral; specific scope approval | Only selected extension docs/contracts/models/tests | Each extension approved and isolated, no historical snapshot mutation; no core regression | Newsletter/reviews/editorial comments/likes or other OUT features |
-| **I19 Final E2E / Security / Demo Hardening** | Prove mandatory integrated acceptance and recovery | I12–I17; approved P1 deferral if applicable; **not I18** | Full INV-01..14 evidence, sandbox/device acceptance, secret/authorization/concurrency checks, deterministic synthetic demo | Testing Strategy Definition of Tested; one Special Date in demo, valid zero-date Order test, genuine AR/verified sandbox and honest simulated fulfillment | Treating mock/recording as live proof, optional-feature completion dependency |
-| **I20 Final Documentation / Presentation** | Hand off reproducible new project and university explanation | I19 | Setup/operations guide, architecture/ERD/OpenAPI current, safe demo instructions/evidence and presentation | New member reproduces required journey from clean repo; authorities match implementation; reviewer signs demo checklist | Deploying real commerce or rewriting rules to excuse defects |
+
+### Revised I08–I20 delivery baseline
+
+| Ixx | Scope | Priority | Owner | Hard dependencies | Acceptance Gate | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| [I08](../planning/I08-preview-and-readiness-and-target-preparation.md) | Calendar Preview, Readiness & AR Preparation | P0 | MEMBER_3 | I07; I03 | G08: incomplete + zero-date Preview, bound real target và owner fallback; V08/V10/V12 | TODO |
+| [I09](../planning/I09-order-snapshot-and-checkout.md) | Order Snapshot & Checkout | P1 | LEAD | I08; I01; I02 | P1: atomic fixed Order, exact USD/idempotency và retained pins | DEFERRED |
+| [I09-R2](../planning/I09-R2-independent-finalization.md) | Independent Calendar Version Finalization | P0 | LEAD | I08; I01; I02; I05; I06 | GS: standalone 12-month immutable capture/pins/replay và I02/I05/I06 compatibility | TODO |
+| [I10](../planning/I10-paypal-sandbox-payment.md) | PayPal Sandbox | P1 | LEAD | original I09 | P1: genuine backend-verified Sandbox, unique settlement/recovery | DEFERRED |
+| [I11](../planning/I11-recipient-sharing-and-fallback.md) | Recipient Sharing & Fallback | P0 | MEMBER_3 | I09-R2; I06; I02; I08 | G11: no-payment version grant, private projection, revoke/rotate/suspend | TODO |
+| [I12](../planning/I12-ar-signature-experience.md) | AR Signature Experience | P0 | MEMBER_3 | I03; I08; I11 | G12: actual supported-device recognition, scoped reveal/fallback/history | TODO |
+| [I13](../planning/I13-admin-orders-demo-fulfillment.md) | Admin Orders / Demo Fulfillment | P1 | MEMBER_4 | original I09; I10 | P1: audited legal transitions after verified settlement | DEFERRED |
+| [I14](../planning/I14-account-views.md) | Account Views | P0 Core / P1 Commerce | MEMBER_2 | I05; I09-R2; I11; I02 | G14: own Projects/Versions/Grants, history/cache/lifecycle isolation | TODO |
+| [I15](../planning/I15-vi-en-theme-hardening.md) | VI/EN and Theme Hardening | P0 | MEMBER_4 | I12; I14; I02; I04 | G15: all Core states VI/EN × Light/Dark, no semantic change | TODO |
+| [I16](../planning/I16-accessibility-responsive-hardening.md) | Accessibility & Responsive Hardening | P0 | MEMBER_4 | I15; I12; I14 | G16: keyboard/manual assistive checks, 320px/200%, AR alternatives | TODO |
+| [I17](../planning/I17-p1-recovery-notifications.md) | Recovery & Notifications | P1 | MEMBER_4 | I16; I14; applicable event producers for notification slice | P1: single-use recovery/reset and deduplicated notices | DEFERRED |
+| [I18](../planning/I18-p2-stretch-optional.md) | Optional Stretch Scope | P2 | LEAD | Stable P0, controlled P1, specific optional admission | P2: specific extension admission and isolated regression | DEFERRED / OPTIONAL |
+| [I19](../planning/I19-final-e2e-security-demo-hardening.md) | Final Integration, Security & E2E Hardening | P0 | MEMBER_4 | I12; I14; I15; I16 | G19: integrated Core security/history/AR/E2E/NFR acceptance | TODO |
+| [I20](../planning/I20-final-documentation-presentation.md) | Documentation, Demo & Presentation | P0 | MEMBER_4 | I19 | G20: 7-part academic evidence, clean reproduction, actual review | TODO |
+
+Original I09-P01–P07 vẫn là Commerce P1; **I09-R2** là separately traceable workstream, new **CR-S01–CR-S06** theo existing CR crosswalk. Không reuse old I09-Pxx, không I21. I14-P03/P04 commercial history/resume giữ P1; new I14-R2-P01 dành Versions/Grants. Partial Commerce work trong I15/I16/I19/I20 cũng deferred có explicit task traceability.
+
+Mọi revised P0 milestone có scope/exclusions, preserved owner/reviewer/support, hard/soft dependencies, Pxx/subtasks, deliverables/API/DB impact, tests, measurable acceptance, risks và DoD tại linked file. [Full task dispositions](../planning/TASK_CROSSWALK_R2.md), [FR/NFR/UC coverage](../planning/REQUIREMENTS_TRACEABILITY_R2.md).
 
 ## 4. Dependency overview
 
 ```mermaid
 flowchart TD
-  R[R04 accepted] --> I00[I00 Foundation]
-  I00 --> I01[I01 Database]
-  I00 --> I03[I03 Early AR spike]
-  I01 --> I02[I02 Identity]
-  I02 --> I04[I04 Templates]
-  I04 --> I05[I05 Projects]
-  I02 --> I06[I06 Media]
-  I05 --> I07[I07 Studio]
+  R["R04 foundation retained"] --> I00["I00 Foundation"]
+  I00 --> I01["I01 Database"]
+  I00 --> I03["I03 AR decision and handoff"]
+  I01 --> I02["I02 Identity"]
+  I01 --> I04["I04 Templates and Admin"]
+  I02 --> I04
+  I02 --> I05["I05 Projects and twelve Months"]
+  I04 --> I05
+  I01 --> I06["I06 Private Media"]
+  I02 --> I06
+  I03 --> I07["I07 Studio"]
+  I05 --> I07
   I06 --> I07
-  I03 --> I07
-  I07 --> I08[I08 Preview and target readiness]
-  I08 --> I09[I09 Order snapshot]
-  I09 --> I10[I10 Sandbox payment]
-  I10 --> I11[I11 Sharing and fallback]
-  I11 --> I12[I12 Recipient AR]
-  I10 --> I13[I13 Admin fulfillment]
-  I13 --> I14[I14 Account views]
-  I12 --> I15[I15 Language/theme hardening]
+  I07 --> I08["I08 Preview and real target preparation"]
+  I03 --> I08
+  I08 --> S["I09-R2 Snapshot Ready for Sharing"]
+  I01 --> S
+  I02 --> S
+  I05 --> S
+  I06 --> S
+  S --> I11["I11 Recipient Sharing and fallback"]
+  I02 --> I11
+  I06 --> I11
+  I08 --> I11
+  I11 --> I12["I12 Genuine recipient AR"]
+  I03 --> I12
+  I08 --> I12
+  I05 --> I14["I14 Core Project Version Grant views"]
+  I02 --> I14
+  S --> I14
+  I11 --> I14
+  I12 --> I15["I15 Core VI EN and themes"]
   I14 --> I15
-  I15 --> I16[I16 Accessibility]
-  I16 --> I17[I17 P1]
-  I17 --> I19[I19 Final hardening]
-  I17 -. optional approved .-> I18[I18 P2]
-  I19 --> I20[I20 Handoff]
+  I02 --> I15
+  I04 --> I15
+  I15 --> I16["I16 Core accessibility and responsive"]
+  I12 --> I16
+  I14 --> I16
+  I12 --> I19["I19 Final Integrated Acceptance"]
+  I14 --> I19
+  I15 --> I19
+  I16 --> I19
+  I19 --> I20["I20 Documentation Demo Presentation"]
+  I08 --> C["Original I09 Commerce P1 DEFERRED"]
+  I01 --> C
+  I02 --> C
+  C --> I10["I10 PayPal P1 DEFERRED"]
+  C --> I13["I13 Admin Orders P1 DEFERRED"]
+  I10 --> I13
+  I14 --> AC["I14 commercial portions P1 DEFERRED"]
+  C --> AC
+  I10 --> AC
+  I13 --> AC
+  I16 --> I17["I17 Recovery Notifications P1 DEFERRED"]
+  I14 --> I17
+  I13 --> N["I17 Commerce notification producer P1"]
+  I17 --> N
+  I18["I18 P2 OPTIONAL DEFERRED admission"]
 ```
+
+Principal Core logical path: **I07 → I08 → I09-R2 → I11 → I12 → I19 → I20**. Final join còn cần I14/I15/I16; đây là logical dependency, không định lượng critical path/float. Snapshot Ready for Sharing = CR-S06 standalone acceptance trước I11; Final Integrated Acceptance = I19 sau recipient/AR. Không có back-edge từ I11/I12 vào snapshot acceptance. Original I09/I10/I13/I17/P2 không là ancestor của Core completion. I18 là standalone optional node; admission theo stable P0/controlled P1 và specific extension review, không thêm release prerequisite.
 
 ## 5. Parallel work without drift
 
-After I00: DB/identity foundation, DS components and I03 synthetic AR spike can proceed in parallel. After identity/contracts: Template and media work parallel; Studio components can use contract fixtures while backend foundations finish. After fixed Orders: payment, Admin/account presentation can parallel on reviewed DTOs; sharing waits for real settlement gate. Review shared snapshot/target/media and payment/share contracts together. Language/theme/accessibility run alongside each slice, then consolidated hardening validates the integrated whole.
+- I08-P01 contract trước P02 preparation và P03 Preview UI; hai nhánh này có thể overlap. P04 owner AR preview sau preparation, P05 reviewed-revision handoff, P06 independent evidence.
+- CR-S01 model/API design review có thể song song I08; persistence/guards trước writer, CR-S03 intent/capture trước S04 API và S05 UI integration. Snapshot acceptance không đợi Sharing.
+- Sharing frontend trên approved DTO fixtures có thể chuẩn bị; integrated grant/delivery chờ snapshot acceptance và Identity/security adaptations. I11 recipient fallback trước I12 final runtime integration.
+- My Projects slice I14-P01/P02 có thể tiến hành theo I05; version/grant integration chờ CR-S04/I11. Không đợi I13/I10.
+- I15/i18n/theme, I16/a11y/responsive, integration-test design và I20 documentation draft theo từng feature PR; final I15/I16 acceptance phải gồm Sharing và AR. Không serialize mọi frontend work theo milestone graph.
+- Mỗi role có work queue; MEMBER_3 preparation→Sharing→AR, LEAD schema/security/reviews và MEMBER_4 independent/manual evidence cần capacity riêng. Không giả định hai assignments cùng owner là hai người.
 
-## 6. Current Focus template
+## 6. Current focus and admission
 
-```text
-Milestone: I00 — next implementation milestone; R04 is approved and DONE
-Ticket: not assigned
-Owner/reviewer: not assigned
-Current implementation branch: none — new repository not created
-Goal:
-Dependencies/gates:
-Authorized scope and exclusions:
-Affected authorities / C / BR / INV:
-Validation evidence:
-Blocker and responsible owner, if any:
-Next safe handoff:
-```
+Sau khi I07 required acceptance và I03 conditional decision/handoff đã được recorded review, task đầu tiên là **I08-P01 — Derived readiness policies and query contract**, LEAD owner, independent teammate review. Đối chiếu latest academic Finalization và actual I07 saved-revision/AR config contract; deliver reviewed readiness/preview/source provenance DTOs và decision record. [Next task details](../planning/REPLANNING_I08_I20.md#i-next-implementation-task).
 
-No implementation milestone is marked implemented by documentation. R04 is approved and DONE; the authority pack is the implementation source of truth for creation of the new repository. This documentation task does not initialize it or begin I00.
+I07 đã có merged code/tests/fixes; signed full-gate acceptance vẫn **UNVERIFIED** từ inspected repository, không gọi TODO là bằng chứng chưa implement. Không đóng I00–I07 bởi planning update. Scope confirmation không là blocker mới; technical contracts/lifecycle review vẫn là admission cho affected code.
+
+## 7. WBS and schedule
+
+Không thấy `LumiCal_WBS_CR01_CORRECTED.xlsx` tại workspace/attachments/Downloads đã inspect. Available historical workbook là `C:/Users/LENOVO/Downloads/LumiCal_WBS_Revised.xlsx`; không đánh đồng hai revision hoặc overwrite submitted source. [Exact WBS correction specification](../planning/WBS_UPDATE_SPEC_R2.md) chỉ rõ sheets/cells/owners/dependencies và external Snapshot keys để áp dụng khi controlled workbook có sẵn. Seven-week/end-week-six freeze chỉ historical target; effort, capacity, remaining hours, review/device slots và feasibility **UNKNOWN**.
+
+**PLANNING UPDATED — IMPLEMENTATION NOT STARTED**

@@ -1,18 +1,10 @@
 # I12 — AR Signature Experience
 
-## Summary
-
-Integrate selected recognition approach with genuine authorized ordered target reveal.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M3 — Order & Recipient Experience
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,133 +12,103 @@ MEMBER_3
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-LEAD, MEMBER_4, MEMBER_2. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+LEAD, MEMBER_4, MEMBER_2. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Genuine recognition của hình/region lịch đã chốt, authorized target-to-version-to-reveal mapping và camera lifecycle trên thiết bị được hỗ trợ.
+
+## Explicit Exclusions
+
+QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
 ## Dependencies
 
-**I03 R1 handoff — review package:** [boundary revision](../spikes/ar/I03-acceptance-boundary-revision.md) transfers actual
-product-device/runtime and independent execution requirements here, with V01–V12 source/owner/gate/reopen mapping.
-The conditional MindAR decision content is ready; formal I03/revision approval is pending. I08/I11 and all existing
-prerequisites remain. No I12 status is completed or whole ticket unlocked by this note.
+- Hard dependencies / acceptance admission: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-- Hard dependencies: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Soft/helpful dependencies: None beyond the hard gates.
-- Blocked by: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md) until their acceptance artifacts are available.
-- Blocks: [I15](I15-vi-en-theme-hardening.md), [I19](I19-final-e2e-security-demo-hardening.md) (direct roadmap consumers).
-- Can run in parallel with: [I13](I13-admin-orders-demo-fulfillment.md) and eligible [I14](I14-account-views.md) work once their own gates are met; recognition, fallback and device evidence tasks overlap only after reviewed security/adapter contracts.
+## Expected API and DB Impact
 
-The authoritative dependency row is **I03, I08, I11** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+Consume reviewed version-bound recipient artifact/reveal/media APIs và AR ports; chỉ adapter metadata bounded, không tạo entitlement từ recognizer event.
 
-## Authority References
+## Task Disposition and Traceability
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [BUSINESS_RULES](../docs/BUSINESS_RULES.md)
-- [ARCHITECTURE](../docs/ARCHITECTURE.md)
-- [API_CONTRACT](../docs/API_CONTRACT.md)
-- [DATABASE](../docs/DATABASE.md)
-- [FRONTEND_STANDARDS](../docs/FRONTEND_STANDARDS.md)
-- [BACKEND_STANDARDS](../docs/BACKEND_STANDARDS.md)
-- [DESIGN_SYSTEM](../docs/DESIGN_SYSTEM.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
-- [ADR-005-ar-provider-boundary](../docs/adr/ADR-005-ar-provider-boundary.md)
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I12-ar-signature-experience.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I12-P01 | MODIFY | P0 | LEAD | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I12-P02 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I12-P03 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I12-P04 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I12-P05 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I12-P06 | MODIFY | P0 | LEAD | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-## Goal
-
-Integrate selected recognition approach with genuine authorized ordered target reveal. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Accessible camera/scanner states.
-- ordered target/artifact mapping and same-content fallback.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Rich effects, simultaneous/multiple targets, required video-only reveal.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Only accepted I03 recognizer and I08 immutable artifacts; authorization precedes target/reveal resolution. One genuine supported prepared ordered-version reveal, same authorized fallback. Explicit camera start/exit, captions/transcripts, no autoplay assumption or global private lookup.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i12-p01"></a>
 
 ### I12-P01 — Final AR integration and security review gate
 
-- Owner: LEAD
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md) Inherited item hard gates: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: LEAD. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own the architecture-sensitive move from spike to paid recipient integration.
+**Objective, scope và implementation deliverables:** Review conditional I03 handoff/ports/license, selected runtime/CSP/network/camera/privacy và version-scoped access-first resolution.
 
-**Scope:** Verify selected runtime/artifact contract, access-first resolution, camera/network/CSP/permission settings and bundle boundary.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** AR/Sharing integration design and scoped backend/frontend configuration. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No new SDK selection without I03 evidence and reviewed decision process; no deployment expansion.
+**Testing requirements:** Security/contract review + actual scanning network inspection; không web/provider operation trong planning.
 
 **Acceptance criteria:**
 
-- [ ] Selected approach matches accepted evidence.
-- [ ] Recipient permission remains backend-owned.
-- [ ] Private frame/artifact/media handling is reviewed before runtime wiring.
-- [ ] V05/V12: actual scanning trace/storage evidence is assigned for I12-P05 and reviewed in I12-P06; applicable license/notice/redistribution obligations, zero mandatory paid AR cost, compatibility ownership and retest triggers are dispositioned before runtime use.
+- [ ] I03 decision/conditions reviewed, không suy device support từ prototype.
+- [ ] V05/V12 kiểm tra actual scan origins/payload/storage và licenses trước acceptance.
+- [ ] Recognition không tạo authority; private artifact/reveal chỉ sau valid recipient lease.
 
-**Tests required:** Design/API threat-case review against T14–T17/T20 and ADR-005 criteria.
+**Explicit exclusions:** QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
-Source: original I03-P04/P05 privacy/license criteria and ADR-005; R1 V05/V12. LEAD owns review. Do not equate static/CSP
-or denied-session observations with scanning privacy. Unsatisfied privacy, cost or material-license requirements reopen
-selection (R3/R4/R7), rather than silently relax the product.
+**Integration risks / review focus:** MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Out of scope:** AR provider reselection by preference or expanded target count.
-
-**Review focus:** Final provider boundary and security approval.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i12-p02"></a>
 
-### I12-P02 — Selected recognizer and ordered artifact integration
+### I12-P02 — Selected recognizer and finalized-version artifact integration
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12-P01](I12-ar-signature-experience.md#i12-p01) Inherited item hard gates: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I12-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Use genuine recognition within the current authorized ordered scope.
+**Objective, scope và implementation deliverables:** Lazy runtime nhận đúng pinned artifact, resolve found candidate trong granted version và cancel stale requests.
 
-**Scope:** Load scoped immutable artifact, initialize recognizer lazily, resolve found target through backend and cancel stale requests.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend AR runtime adapter; backend AR recipient target/reveal interface. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Recognition is only evidence of a match; it is never an access grant.
+**Testing requirements:** V02/V03 genuine scans và API version negatives; fake recognizer chỉ unit layer.
 
 **Acceptance criteria:**
 
-- [ ] Current ordered artifact drives recognition.
-- [ ] Unknown/wrong-version target reveals nothing unrelated.
-- [ ] Private runtime/artifact paths respect no-store and session checks.
-- [ ] V03: genuine correct/wrong/unknown/ambiguous/version-negative scenarios are exercised against actual scoped backend access; a no-match is distinguished from recognized-but-unauthorized refusal. Combined artifacts remain test-only.
+- [ ] Quét actual calendar image/region đúng V1 target/reveal.
+- [ ] Wrong/unknown/ambiguous/cross-version candidates fail closed; không global lookup.
+- [ ] Project edits/V2 không đổi V1 artifact/source mapping.
 
-**Tests required:** Adapter target/revoke/unavailable tests and real-device recognized-target check.
+**Explicit exclusions:** QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
-**Out of scope:** Public target-to-media mapping or multi-target effects.
+**Integration risks / review focus:** MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** INV-08 and stable ordered binding.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -154,32 +116,29 @@ selection (R3/R4/R7), rather than silently relax the product.
 
 ### I12-P03 — Accessible scanner state and camera lifecycle
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12-P01](I12-ar-signature-experience.md#i12-p01) Inherited item hard gates: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I12-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Make camera interaction explicit and recoverable.
+**Objective, scope và implementation deliverables:** Explicit Start/help/permission/init/scanning/found/lost/not-found/retry/exit và cleanup tracks.
 
-**Scope:** Instructions/start/permission/init/scanning/found/not-found/reveal/unsupported, named exit/help and track cleanup.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend ARScannerUI feature and shared status/overlay composition. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Use persistent text and reduced-motion alternative; do not hide required fallback in hover-only controls.
+**Testing requirements:** V01/V04 mobile HTTPS permission/lifecycle và keyboard/state component tests.
 
 **Acceptance criteria:**
 
-- [ ] Camera starts only after explicit action.
-- [ ] Exit/unmount stops tracks.
-- [ ] Denied/unsupported/no-match paths are explained.
-- [ ] V04: actual Android/browser denied/retry, Start/Stop/navigation/unmount, track release and OS camera indicator are observed; record unsupported/runtime outcomes honestly. The Firefox desktop workaround result cannot be reused as mobile acceptance.
+- [ ] Không xin camera trước user action; states có readable feedback.
+- [ ] Stop/navigation/unmount/retry release tracks và OS indicator theo device evidence.
+- [ ] Denied/unsupported/runtime failure dẫn fallback đúng quyền.
 
-**Tests required:** Component state/camera lifecycle tests plus actual mobile permission/exit tests.
+**Explicit exclusions:** QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
-**Out of scope:** Final marketing redesign or decorative effects.
+**Integration risks / review focus:** MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Readable state and user camera control.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -187,32 +146,29 @@ selection (R3/R4/R7), rather than silently relax the product.
 
 ### I12-P04 — Authorized reveal and equivalent fallback integration
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12-P02](I12-ar-signature-experience.md#i12-p02); [I12-P03](I12-ar-signature-experience.md#i12-p03) Inherited item hard gates: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I12-P02, I12-P03. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Complete the recipient experience across media and camera states.
+**Objective, scope và implementation deliverables:** Giữ image+message, video+caption/transcript hoặc audio+transcript, controls/no autoplay và missing-media states.
 
-**Scope:** Image/message, video/caption or audio/transcript rendering, media controls, same-content fallback and safe unavailable state.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Recipient/AR feature composition with Media delivery. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No video-only gate or autoplay audio; keep unique meaning accessible without camera.
+**Testing requirements:** Component/media API + manual accessibility và same-content comparison.
 
 **Acceptance criteria:**
 
-- [ ] Camera and fallback use the same authorized pinned content.
-- [ ] Readable alternatives and controls are present.
-- [ ] Revoked/unavailable state never substitutes another asset.
-- [ ] V06/V07: manual Start/exit/fallback, keyboard/focus/status/readable alternatives, zoom/reflow and actual assistive-technology results are recorded separately from automation; artifact-unavailable fallback, missing-media errors and access revocation remain correct.
+- [ ] AR và fallback render cùng pinned version/reference/text.
+- [ ] Corrupt/missing artifact vẫn fallback; missing media báo unavailable, không guessed substitute.
+- [ ] Manual focus/keyboard/screen-reader/small screen và revoke paths đạt V06/V07.
 
-**Tests required:** T17/T20 component/media/keyboard tests and recipient browser flow.
+**Explicit exclusions:** QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
-**Out of scope:** Advanced music, recap or reactions.
+**Integration risks / review focus:** MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Accessible equivalence and privacy.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -220,40 +176,29 @@ selection (R3/R4/R7), rather than silently relax the product.
 
 ### I12-P05 — Supported-device genuine AR acceptance
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12-P02](I12-ar-signature-experience.md#i12-p02); [I12-P03](I12-ar-signature-experience.md#i12-p03); [I12-P04](I12-ar-signature-experience.md#i12-p04) Inherited item hard gates: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I12-P02, I12-P03, I12-P04. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Retest the integrated selected approach on actual recipients/devices.
+**Objective, scope và implementation deliverables:** Independent human actual supported mobile/device/OS/browser matrix; light/distance/orientation/repeat/loss/re-found và honest failure rows.
 
-**Scope:** Recorded OS/browser/device, light/distance/orientation, repeat scan, denied/unsupported/no-target and performance observations.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** AR device acceptance records and repeatable synthetic demo target. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** MEMBER_3 owns runtime fixes; no recording/fake scan as acceptance.
+**Testing requirements:** Actual device HTTPS scan và independent reproduction; thresholds/matrix reviewed DG-06, không tự invent.
 
 **Acceptance criteria:**
 
-- [ ] Prepared paid target genuinely reveals intended content.
-- [ ] Supported limits and camera failure cases are recorded.
-- [ ] Fallback and camera exit remain usable on tested devices.
-- [ ] V01/V02: record current Android/device/exact browser matrix (including planned Redmi/Chrome and Mi Browser attempt where available), real product HTTPS flow, physical target, repeated scans, lighting/distance/orientation, attempts/results and practical performance; preserve NOT TESTED and failed rows, without invented pass thresholds.
-- [ ] V05: capture/redact actual scanning/reveal/loss/Stop/fallback network origins, request payloads including same-origin, and browser/device storage; denied-camera traces alone do not satisfy this gate.
-- [ ] V11: another named human, different from the primary runtime implementer, executes the product repeat-scan/reveal/negative/fallback/lifecycle scenarios on their own setup and fills actual environment/results/sign-offs in the linked reproduction record or equivalent referenced evidence.
+- [ ] V01/V02/V04/V11 recorded actual attempts/results, exact build/source/artifact hashes.
+- [ ] Reproducer khác runtime implementer, actual person/date/reviewer; no recording/mock substitution.
+- [ ] Denied/unsupported/no-target/exit/fallback/privacy manual results ghi PASS/FAIL/NOT TESTED đúng evidence.
 
-**Tests required:** Testing Strategy §13 genuine HTTPS mobile tests and manual T21 checks.
+**Explicit exclusions:** QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
-Transferred sources: original I03-P02/P03/P04 mobile/privacy/manual tests and I03-P06 independent live execution, retained
-in [R1 V01–V07/V11](../spikes/ar/I03-acceptance-boundary-revision.md#deferred-verification-register). MEMBER_4 owns device
-evidence and independent reproduction coordination; MEMBER_3 fixes runtime/preparation integration; MEMBER_2 owns readable
-fallback. The [blank P06 record](../spikes/ar/evidence/P06-reproduction-record.md) is a template, not a pass. LEAD reviews
-with I12-P06; adverse results block I12 acceptance and invoke R1–R7 as applicable. No SDK reselection without reviewed evidence.
+**Integration risks / review focus:** MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Out of scope:** Universal device support promise or certification.
-
-**Review focus:** Device evidence after final integration.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -261,59 +206,57 @@ with I12-P06; adverse results block I12 acceptance and invoke R1–R7 as applica
 
 ### I12-P06 — AR privacy, revocation and historical regression sign-off
 
-- Owner: LEAD
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12-P02](I12-ar-signature-experience.md#i12-p02); [I12-P03](I12-ar-signature-experience.md#i12-p03); [I12-P04](I12-ar-signature-experience.md#i12-p04); [I12-P05](I12-ar-signature-experience.md#i12-p05) Inherited item hard gates: [I03](I03-early-ar-technology-spike.md); [I08](I08-preview-and-readiness-and-target-preparation.md); [I11](I11-recipient-sharing-and-fallback.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: LEAD. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I12-P05. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Approve core access/version invariants in the final signature experience.
+**Objective, scope và implementation deliverables:** Integrated V09 history, wrong owner/version, revocation/rotation/disable và private media retention after edits.
 
-R1 V03/V05/V07/V09/V11 acceptance: LEAD reviews real product wrong/unknown/version/recognized-but-unauthorized cases,
-revoke/rotate/disable behavior, historical content after Project/media edits, genuine scanning network/payload/storage
-evidence and the independent person's execution. Pair deterministic DB/API tests with genuine device observations;
-Codex automation is not the human reproducer. Privacy/security/version/fallback failure blocks sign-off and reopens the
-provider decision (R3/R5/R6); do not remove a frozen invariant to obtain a pass.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Scope:** Wrong-owner target, unknown match, revoked/rotated/disabled access and Project/media replacement after Order.
-
-**Expected areas/files/modules:** AR/Sharing real-DB/API/device regression evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** MEMBER_3/MEMBER_2 fix owned implementation; use genuine target checks alongside deterministic security tests.
+**Testing requirements:** Actual device + PostgreSQL/API security/retention race regression; retain R1–R7 reopen triggers.
 
 **Acceptance criteria:**
 
-- [ ] Wrong scoped targets expose nothing private.
-- [ ] Later requests after revoke/disable fail for AR and fallback.
-- [ ] Source edits do not remap prior ordered artifacts/media.
+- [ ] V1 scan/fallback không remap sau edit→V2 hoặc library media removal.
+- [ ] Wrong/ambiguous target và invalid lease không lộ data; subsequent revoked/disabled reads deny.
+- [ ] LEAD review genuine device/privacy/history evidence, chưa đủ thì gate chưa DONE.
 
-**Tests required:** T14–T17/T20/T24 plus DB/API race and actual ordered target rerun.
+**Explicit exclusions:** QR/link navigation hoặc mocked scan để thay recognition; global target lookup; multi-target/effects; bắt buộc mọi reveal media type.
 
-**Out of scope:** Fallback as replacement for genuine AR proof.
+**Integration risks / review focus:** MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** INV-04/05/08/12 and final LEAD review.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 LEAD boundary/permission review precedes P02 recognizer integration and P03 scanner UI. P04 accessible reveal/fallback integrates both; P05 real-device proof precedes P06 security/history sign-off.
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+## Testing Requirements
 
-## Ixx Acceptance Criteria
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Unit/domain, disposable PostgreSQL atomicity/concurrency/blank+upgrade, runtime API projection/preconditions và owner UI; I02/I05/I06 regression. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-- [ ] Supported mobile prepared scan correct content; wrong-user target denied; denied/unsupported fallback; prior Order stable after edit.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+## Acceptance Criteria
 
-## Demo Evidence
+- [ ] Real mobile HTTPS recognition của actual finalized calendar image/region reveal đúng V1 và source/artifact binding; ghi device/OS/browser/conditions/attempts/results.
+- [ ] Wrong-owner/wrong-version/unknown/ambiguous target không lộ private media; recognition chỉ là candidate sau authorization.
+- [ ] Start/permission/scan/lost/retry/exit/unmount dừng camera đúng; denied/unsupported/unavailable có same-content authorized fallback.
+- [ ] Edit Project/finalize V2 không đổi target/reveal của V1; revoke/rotate/disable chặn cả AR lẫn fallback trên subsequent requests.
+- [ ] V01–V07/V11 và integrated V09/V12 có genuine device, privacy, manual accessibility và independent human evidence; missing/corrupt artifact không block fallback.
 
-Scan a real prepared paid-version target on recorded supported devices, reveal intended image/message, deny wrong-owner/unknown target, show denied/unsupported fallback and prove source edits/revocation do not cross versions.
+## Integration Risks
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+MindAR conditional direction chưa là device certification; wrong/ambiguous match; frame/network leakage; artifact nguồn lệch layout; camera tracks không dừng. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-## Risks / Watch-outs
+## Integration and Merge Order
 
-Recognition can succeed for the wrong owner's target but must still reveal nothing private. Share rotation during scanning/streaming must deny new fetches. Source edits cannot remap an issued target; retest actual device/licensing/privacy constraints.
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

@@ -1,18 +1,10 @@
-# I19 — Final E2E / Security / Demo Hardening
+# I19 — Final Integration, Security & E2E Hardening
 
-## Summary
-
-Prove mandatory integrated acceptance and recovery.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M5 — Release & Academic Delivery
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,185 +12,164 @@ MEMBER_4
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-LEAD, MEMBER_2, MEMBER_3. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+LEAD, MEMBER_2, MEMBER_3. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Nghiệm thu Create Calendar → Personalize → Preview → Finalize → Share → Recipient AR; toàn bộ applicable FR/NFR/UC và security/history/concurrency.
+
+## Explicit Exclusions
+
+Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
 ## Dependencies
 
-- Hard dependencies: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Soft/helpful dependencies: [I18](I18-p2-stretch-optional.md) only if an extension is already accepted; never a gate
-- Blocked by: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral until their acceptance artifacts are available.
-- Blocks: [I20](I20-final-documentation-presentation.md) (direct roadmap consumers).
-- Can run in parallel with: Independent security, product, device and reproducibility verification can overlap after hard gates; fixes remain with module owners. [I18](I18-p2-stretch-optional.md) may stay deferred and cannot block this item.
+- Hard dependencies / acceptance admission: [I12](I12-ar-signature-experience.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-The authoritative dependency row is **I12–I17; approved P1 deferral if applicable; **not I18**** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+## Expected API and DB Impact
 
-## Authority References
+Core live E2E/register và reviewed contract/migration evidence; fixes giới hạn feature đã approved, không thêm scope.
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [PRODUCT_SCOPE](../docs/PRODUCT_SCOPE.md)
-- [BUSINESS_RULES](../docs/BUSINESS_RULES.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
-- [DEV_WORKFLOW](../docs/DEV_WORKFLOW.md)
-- [ARCHITECTURE](../docs/ARCHITECTURE.md)
-- [DESIGN_SYSTEM](../docs/DESIGN_SYSTEM.md)
+## Task Disposition and Traceability
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I19-final-e2e-security-demo-hardening.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-## Goal
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I19-P01 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I19-P02 | MODIFY | P0 | LEAD | Core/history/security giữ P0; Commerce-specific regression DEFER P1. |
+| I19-P03 | MODIFY | P0 | MEMBER_2 | Core/history/security giữ P0; Commerce-specific regression DEFER P1. |
+| I19-P04 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I19-P05 | MODIFY | P0 | MEMBER_4 | Core/history/security giữ P0; Commerce-specific regression DEFER P1. |
+| I19-P06 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I19-P07 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-Prove mandatory integrated acceptance and recovery. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Full INV-01..14 evidence.
-- sandbox/device acceptance.
-- secret/authorization/concurrency checks.
-- deterministic synthetic demo.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Treating mock/recording as live proof, optional-feature completion dependency.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Final integration/hardening adds no capability. Prove INV-01–14 with proper DB/API/provider/device layers, real sandbox and genuine mobile AR. Official demo includes one Special Date; separate valid zero-event Order test. Synthetic data, explicit sandbox and physically simulated fulfillment.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i19-p01"></a>
 
 ### I19-P01 — Final scenario and invariant evidence register
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or approved P1 deferral Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Coordinate complete acceptance without inventing a new test promise.
+**Objective, scope và implementation deliverables:** Map all FR/NFR/UC và retained INV/T IDs tới Core/P1 applicability, owner/layer/result; deterministic synthetic demo.
 
-**Scope:** Map INV-01–14/T01–26 to layers/owners, deterministic identities/media and genuine external/device gates.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Final test/evidence register and synthetic scenario fixtures. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Confirm P1 acceptance or explicit scope-owner deferral; no I18 dependency or invented academic rubric.
+**Testing requirements:** Traceability/static review; final feature tests mapped by exact ID.
 
 **Acceptance criteria:**
 
-- [ ] Every invariant has responsible evidence.
-- [ ] Official demo and zero-event negative/positive coverage are distinct.
-- [ ] External proof is separated from fake CI checks.
+- [ ] Core journey và all 53 academic identifiers have evidence targets.
+- [ ] INV/T commerce rows preserved P1, adapted snapshot/privacy rows explicit.
+- [ ] No empty/not-tested item được ghi PASS/DONE.
 
-**Tests required:** Review scenario/layer traceability and fixture reproducibility.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** New product features or equal test coverage percentages.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** No missing mandatory gate.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i19-p02"></a>
 
-### I19-P02 — Core commerce and security regression fixes
+### I19-P02 — Core Finalization and security regression fixes
 
-- Owner: LEAD
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19-P01](I19-final-e2e-security-demo-hardening.md#i19-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: [I19-P03](I19-final-e2e-security-demo-hardening.md#i19-p03); [I19-P04](I19-final-e2e-security-demo-hardening.md#i19-p04); [I19-P05](I19-final-e2e-security-demo-hardening.md#i19-p05); [I19-P06](I19-final-e2e-security-demo-hardening.md#i19-p06) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: LEAD. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I19-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own fixes in the highest-risk domain and security paths.
+**Objective, scope và implementation deliverables:** Giữ core/security/history/concurrency lineage của P02; Commerce payment/pricing/provider portion DEFER P1.
 
-**Scope:** Sessions/CSRF/role boundaries, exact-money/snapshot races, provider evidence/restart, share generation and safe errors/logs.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Identity/Project/Orders/Payments/Sharing DB/API integration and affected core source. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Fix only observed defects; teammate reviews LEAD-owned MRs, LEAD remains final accountability.
+**Testing requirements:** Real PostgreSQL barriers + API/security; Commerce existing persistence guards vẫn regression.
 
 **Acceptance criteria:**
 
-- [ ] Core race/permission negatives pass.
-- [ ] No false or duplicate settlement exists.
-- [ ] Secret/private fields are absent from bundles/logs/DTOs.
+- [ ] Auth/CSRF/role boundaries và safe logs/projections pass.
+- [ ] Atomic snapshot/replay/stale/capture-vs-edit/cleanup/delete races pass.
+- [ ] Grant generation/disable/eligible restore và I02/I05/I06 regression pass.
 
-**Tests required:** T01–T15/T18/T22/T24/T26 real-DB/API and genuine sandbox rerun when affected.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** New security architecture, refunds or features.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** INV-01–14 at authoritative layers.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i19-p03"></a>
 
-### I19-P03 — Creation, checkout and account E2E regression fixes
+### I19-P03 — Creation, Finalization and account E2E regression fixes
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19-P01](I19-final-e2e-security-demo-hardening.md#i19-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: [I19-P02](I19-final-e2e-security-demo-hardening.md#i19-p02); [I19-P04](I19-final-e2e-security-demo-hardening.md#i19-p04); [I19-P05](I19-final-e2e-security-demo-hardening.md#i19-p05); [I19-P06](I19-final-e2e-security-demo-hardening.md#i19-p06) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I19-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own product experience fixes in the final integrated flow.
+**Objective, scope và implementation deliverables:** Discover→create→12 Months→personalize→Preview→Finalize→Versions/Share; Checkout E2E retained P1.
 
-**Scope:** Discover/create/twelve-Month/date/preview/Order/returning account journeys, state retention and keyboard/locale/theme regressions.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Product/Studio/Preview/Orders/Account features and browser/component tests. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Use actual backend contracts and synthetic identities; test zero-event Order separately from demo's Special Date.
+**Testing requirements:** Live Core browser→Next→Nest→PostgreSQL E2E; mocks labelled.
 
 **Acceptance criteria:**
 
-- [ ] Complete creation/checkout works without manual data edits.
-- [ ] Input survives recoverable failures.
-- [ ] Historical account display stays fixed after source changes.
+- [ ] Zero Special Dates valid; official demo includes one date.
+- [ ] Incomplete draft and stale review handled honestly without lost drafts.
+- [ ] Two versions/owner account/cache/locales/themes/accessibility regression pass.
 
-**Tests required:** Critical Playwright journey, T05/T06/T19/T21/T25 and affected component/API tests.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** Product redesign or optional capabilities.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** End-to-end truth and user recovery.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i19-p04"></a>
 
-### I19-P04 — Media, sharing and genuine AR regression fixes
+### I19-P04 — Media, Sharing and genuine AR regression fixes
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19-P01](I19-final-e2e-security-demo-hardening.md#i19-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: [I19-P02](I19-final-e2e-security-demo-hardening.md#i19-p02); [I19-P03](I19-final-e2e-security-demo-hardening.md#i19-p03); [I19-P05](I19-final-e2e-security-demo-hardening.md#i19-p05); [I19-P06](I19-final-e2e-security-demo-hardening.md#i19-p06) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I19-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own recipient/provider/device fixes before handoff.
+**Objective, scope và implementation deliverables:** Private originals/derivatives, version-bound streams/artifacts, genuine recognition/history/fallback/revoke.
 
-**Scope:** Actual private original/derivative protection, scoped streams, genuine ordered recognition, denial/unsupported/fallback/revoke and artifact history.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Media/AR/Recipient/Sharing adapters/features and device/API suites. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Retest accepted I03 limits; camera start/exit and fallback remain accessible; no substitution on missing media.
+**Testing requirements:** Existing provider evidence applicability review + future actual device/API/DB tests, no new provider run in planning.
 
 **Acceptance criteria:**
 
-- [ ] Genuine prepared paid-version reveal works.
-- [ ] Wrong/old/revoked access reveals nothing private.
-- [ ] Camera-free path preserves same content and history.
+- [ ] Private media access denied anonymously and cross-version.
+- [ ] Actual supported-device scan/fallback and wrong-target cases have evidence.
+- [ ] Retained source/media/artifact stays stable after edits and V2; subsequent revoke deny.
 
-**Tests required:** T14–T17/T20/T23/T24/T26 plus actual storage/device acceptance.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** New SDK/effects or fallback-only AR claim.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Provider/device evidence and version isolation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -206,31 +177,29 @@ Final integration/hardening adds no capability. Prove INV-01–14 with proper DB
 
 ### I19-P05 — Admin, accessibility and responsive regression fixes
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19-P01](I19-final-e2e-security-demo-hardening.md#i19-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: [I19-P02](I19-final-e2e-security-demo-hardening.md#i19-p02); [I19-P03](I19-final-e2e-security-demo-hardening.md#i19-p03); [I19-P04](I19-final-e2e-security-demo-hardening.md#i19-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I19-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own operational and product-quality implementation corrections.
+**Objective, scope và implementation deliverables:** Retained Admin Template/Account Status, Core VI/EN/themes, 320px/200%, axe/manual focus; Fulfillment/inspection portion P1.
 
-**Scope:** Fulfillment/audit/inspection, VI/EN/themes, axe/manual focus, 320px/200% and compact data composition.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Admin/Fulfillment/i18n/design-system affected areas and integration evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Do not hide failing checks or regenerate snapshots blindly; owners review shared primitive corrections.
+**Testing requirements:** Core Admin/API/privacy plus automated/manual a11y/visual.
 
 **Acceptance criteria:**
 
-- [ ] Admin cannot bypass settlement or private scope.
-- [ ] Keyboard/screen-reader/reflow checks pass required real states.
-- [ ] All sandbox/simulated labels remain clear.
+- [ ] Template publish/availability audit and account disable/restore stay P0.
+- [ ] No Admin blanket draft/media access or manual paid override.
+- [ ] Full Core common gate evidence complete, unresolved exceptions reviewed.
 
-**Tests required:** T13/T18/T21/T25 DB/API/browser plus manual/axe/visual checks.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** Certification claims or advanced admin reports.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Operational integrity and common acceptance gate.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -238,31 +207,29 @@ Final integration/hardening adds no capability. Prove INV-01–14 with proper DB
 
 ### I19-P06 — Docker and clean-setup reproducibility proof
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19-P01](I19-final-e2e-security-demo-hardening.md#i19-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: [I19-P02](I19-final-e2e-security-demo-hardening.md#i19-p02); [I19-P03](I19-final-e2e-security-demo-hardening.md#i19-p03); [I19-P04](I19-final-e2e-security-demo-hardening.md#i19-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I19-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Prove another member can reproduce the finished academic system.
+**Objective, scope và implementation deliverables:** Pinned frozen install, empty/upgrade migrations with legacy fixtures, synthetic seed và clean Core startup.
 
-**Scope:** Pinned frozen installation, migrations from empty/upgrade fixture, synthetic demo seed, local/Compose startup and endpoint/core smoke.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Setup/runtime verification artifacts and isolated LumiCal test environment. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Scope commands to dedicated project/resources; no pruning, shared resets or production deploy. Fix only demonstrated reproducibility defects.
+**Testing requirements:** Disposable PostgreSQL + clean install/build/Compose smoke in future implementation; chưa run ở planning.
 
 **Acceptance criteria:**
 
-- [ ] Fresh checkout instructions reproduce required gates.
-- [ ] DB/media/provider/device prerequisites are explicit.
-- [ ] Smoke resources clean up without touching unrelated projects.
+- [ ] New additive migrations preserve applied history/Commerce constraints.
+- [ ] Core smoke needs no PayPal credential/settlement.
+- [ ] Another member reproduces exact commit/toolchain, records failures honestly.
 
-**Tests required:** pnpm verify plus isolated migration/Docker/core runtime smoke; no fake paid/AR seed acceptance.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** Production hosting or destructive shared cleanup.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Reproducible configuration and scoped cleanup.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -270,53 +237,58 @@ Final integration/hardening adds no capability. Prove INV-01–14 with proper DB
 
 ### I19-P07 — Final acceptance, demo rehearsal and regression closure
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19-P02](I19-final-e2e-security-demo-hardening.md#i19-p02); [I19-P03](I19-final-e2e-security-demo-hardening.md#i19-p03); [I19-P04](I19-final-e2e-security-demo-hardening.md#i19-p04); [I19-P05](I19-final-e2e-security-demo-hardening.md#i19-p05); [I19-P06](I19-final-e2e-security-demo-hardening.md#i19-p06) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md); [I15](I15-vi-en-theme-hardening.md); [I16](I16-accessibility-responsive-hardening.md); [I17](I17-p1-recovery-notifications.md) or explicit approved P1 deferral
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I19-P02, I19-P03, I19-P04, I19-P05, I19-P06. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Close mandatory evidence and an honest presentation path.
+**Objective, scope và implementation deliverables:** All-owner Core rehearsal, actual genuine AR/manual/privacy evidence and independent/final review.
 
-**Scope:** All-owner rehearsal, full static/invariant/critical suite, safe genuine provider/device evidence and labeled outage recording backup.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Final acceptance checklist and synthetic demo evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** LEAD final review plus required authority-owner approval for any documented exception/deferral; dates/capacity not invented.
+**Testing requirements:** Final required pnpm verify/contract/DB/E2E/device/manual checks per changed scope, actual results only.
 
 **Acceptance criteria:**
 
-- [ ] All mandatory gates pass or have permitted explicit approved deferral.
-- [ ] Official Special Date and separate zero-event proof exist.
-- [ ] Recording is labeled backup and does not replace live acceptance.
+- [ ] Required Core gates/evidence accepted, severe findings closed.
+- [ ] No Payment/Fulfillment/I17/P2 prerequisite; P1 tests preserved.
+- [ ] Recording labelled outage backup; cannot replace live acceptance or human reproduction.
 
-**Tests required:** Testing Strategy Definition of Tested, full regression plus genuine sandbox/device repeat run.
+**Explicit exclusions:** Không bắt PayPal settlement, Commerce Fulfillment hay I17/P2 cho Core; không xóa Commerce DB regression đã có.
 
-**Out of scope:** Marking incomplete capabilities ready for presentation convenience.
+**Integration risks / review focus:** Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Honest integrated readiness.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 establishes traceable final scenarios; P02/P03/P04/P05/P06 verify and fix independently in their owned areas after agreed scenarios. P07 integrates evidence and final regression rerun. No release acceptance while a mandatory failure or unresolved P1 deferral remains.
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+## Testing Requirements
 
-## Ixx Acceptance Criteria
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Relevant component/API/E2E/static/visual checks, manual keyboard/screen-reader/actual zoom và actual device evidence nơi applicable. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-- [ ] Testing Strategy Definition of Tested; one Special Date in demo, valid zero-date Order test, genuine AR/verified sandbox and honest simulated fulfillment.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+## Acceptance Criteria
 
-## Demo Evidence
+- [ ] Auth/owner isolation, đúng 12 Months, 0–4 images, zero dates Finalize hợp lệ và one-date official demo được test.
+- [ ] V1/V2 stability, source/artifact/media retention, edit-vs-capture, cleanup/delete-vs-pin, idempotency/replay/stale conflict đều có DB/API evidence.
+- [ ] Share create/revoke/rotate, generation/expiry, account suspend/eligible restore, privacy projection và GET/HEAD/Range được test.
+- [ ] Genuine supported-device recognition, wrong/ambiguous target rejection, denied/unsupported fallback, camera/privacy/manual evidence có thật.
+- [ ] VI/EN/theme/a11y/responsive, clean-setup và typed contract checks pass theo lớp; còn thiếu evidence thì chưa DONE.
+- [ ] Core chạy với Payment/Order workflows chưa triển khai; Commerce E2E preserved P1 và existing persistence tests giữ nguyên.
 
-Reproduce Product Scope §23's entire synthetic journey, including two live Month edits/all twelve, one Special Date, verified sandbox, Admin simulated progression, explicit share, genuine target reveal/fallback and brief VI/EN/theme/accessibility checks.
+## Integration Risks
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+Mock E2E bị ghi thành provider/device acceptance; pending human evidence bị suy từ merge; unsupported schedule/freeze claim. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-## Risks / Watch-outs
+## Integration and Merge Order
 
-Mock-green CI can conceal failing genuine provider/device acceptance. Demonstration recordings may assist an outage explanation but cannot stand in for acceptance. Final cleanup/reproducibility must not affect unrelated Docker projects or historical participant data.
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

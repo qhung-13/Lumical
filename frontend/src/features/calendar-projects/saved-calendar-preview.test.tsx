@@ -123,6 +123,9 @@ describe('saved calendar preview', () => {
 
     rerender(<Preview snapshot={{ ...working, projectVersion: 5 }} locale="en" actorId="owner-b" />);
     expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
+    await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 5' }));
+    rerender(<Preview snapshot={{ ...working, projectVersion: 5, projectId: 'different-project' }} locale="en" actorId="owner-b" />);
+    expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
   });
 
   it('enables the typed handoff only after current-revision review and authoritative content readiness', async () => {
@@ -138,6 +141,9 @@ describe('saved calendar preview', () => {
     render(<Preview snapshot={eligible} locale="en" actorId="owner-a" />);
     const handoff = screen.getByRole('button', { name: 'Continue to Finalization' });
     expect(handoff).toBeDisabled();
+    const preparation = screen.getByRole('heading', { name: 'Project content preparation' }).parentElement;
+    expect(preparation).toHaveTextContent('Project preparation checks currently pass');
+    expect(preparation).not.toHaveTextContent('Review the current saved project revision');
     expect(screen.getByText('Review and confirm this saved revision before continuing.')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 4' }));
     expect(handoff).toBeEnabled();

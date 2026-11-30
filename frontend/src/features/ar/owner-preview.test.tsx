@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Blob as NodeBlob } from 'node:buffer';
 import { PreferencesProvider } from '../../design-system/foundations/preferences-provider';
 import { ProjectApiError, type ARPreview, type ProjectApi } from '../../api/projects';
 import { designatedTarget, OwnerARPreview, validateReveal } from './owner-preview';
@@ -21,19 +22,39 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 function setup(value = descriptor(), locale: 'vi' | 'en' = 'en') {
   const arPreview = vi.fn().mockResolvedValue(value);
   const arReveal = vi.fn().mockImplementation(async (_id, _version, target?: string) => ({ ...value, reveal: { ...value.reveal, contentPath: contentPath + (target ? `&targetId=${target}` : '') } }));
-  const arBytes = vi.fn().mockImplementation(async (path: string) => new Blob(['bytes'], { type: path.includes('/targets/') ? 'application/octet-stream' : `${value.reveal!.category.toLowerCase()}/test` }));
+  const arBytes = vi.fn().mockImplementation(async (path: string) => path.includes('/targets/')
+    ? new NodeBlob(['bytes'], { type: 'application/octet-stream' })
+    : new Blob(['bytes'], { type: `${value.reveal!.category.toLowerCase()}/test` }));
   const stop = vi.fn(); let receive!: (event: ScannerEvent) => void;
+  const confirmARMapping = vi.fn().mockResolvedValue(undefined);
+  const onMappingConfirmed = vi.fn();
   const recognizer: Recognizer = { start: vi.fn((_host, _url, callback) => { receive = callback; return stop; }) };
   const props = { actorId: 'owner', projectId, projectVersion: 3, blocked: false, preview: value,
-    api: { arPreview, arReveal, arBytes } as unknown as ProjectApi, recognizer };
+    api: { arPreview, arReveal, arBytes, confirmARMapping } as unknown as ProjectApi, recognizer, onMappingConfirmed };
   const tree = () => <PreferencesProvider initial={{ locale, theme: 'light' }}><OwnerARPreview {...props} /></PreferencesProvider>;
   const view = render(tree());
-  return { ...view, props, arPreview, arReveal, arBytes, recognizer, stop, event: (event: ScannerEvent) => act(() => receive(event)), rerenderProps: () => view.rerender(tree()) };
+  return { ...view, props, arPreview, arReveal, arBytes, confirmARMapping, onMappingConfirmed, recognizer, stop, event: (event: ScannerEvent) => act(() => receive(event)), rerenderProps: () => view.rerender(tree()) };
 }
 beforeEach(() => {
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn().mockReturnValue('blob:local-test'), revokeObjectURL: vi.fn() }));
 });
 describe('owner preview with explicitly deterministic recognizer adapter', () => {
+  it('requires an explicit Owner action to confirm the loaded current mapping', async () => {
+    const app = setup();
+    expect(screen.queryByRole('button', { name: ownerARCopy.en.confirmMapping })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: ownerARCopy.en.fallback }));
+    await screen.findByText('Our saved memory');
+    expect(app.confirmARMapping).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: ownerARCopy.en.confirmMapping }));
+    await screen.findByText(ownerARCopy.en.mappingSaved);
+    expect(app.confirmARMapping).toHaveBeenCalledExactlyOnceWith(projectId, 3, {
+      artifactId, revealAssetId: assetId, revealContentVersion: 1,
+    }, expect.any(AbortSignal));
+    expect(app.onMappingConfirmed).toHaveBeenCalledOnce();
+    app.props.projectVersion = 4;
+    app.rerenderProps();
+    expect(screen.queryByText(ownerARCopy.en.mappingSaved)).toBeNull();
+  });
   it.each(['vi', 'en'] as const)('localizes the preview actions, statuses, and runtime accessibility in %s', async locale => {
     const copy = ownerARCopy[locale];
     const app = setup(descriptor(), locale);
@@ -45,7 +66,12 @@ describe('owner preview with explicitly deterministic recognizer adapter', () =>
     expect(screen.getByText(copy.loading)).toBeVisible();
     await waitFor(() => expect(app.recognizer.start).toHaveBeenCalled());
     expect(app.arBytes).toHaveBeenCalledWith(`/api/v1/projects/${projectId}/ar/targets/${targetId}/artifact?projectVersion=3`, expect.any(AbortSignal));
-    expect(app.recognizer.start).toHaveBeenCalledWith(expect.any(HTMLElement), 'blob:local-test', expect.any(Function), { camera: copy.camera, locale });
+    const [host, artifact, receive, presentation] = vi.mocked(app.recognizer.start).mock.calls[0];
+    expect(host).toBe(screen.getByLabelText(copy.camera));
+    expect(new Uint8Array(artifact)).toEqual(new Uint8Array(Buffer.from('bytes')));
+    expect(receive).toEqual(expect.any(Function));
+    expect(presentation).toEqual({ camera: copy.camera, locale });
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
     app.event({ type: 'scanning' }); expect(screen.getByText(copy.scanning)).toBeVisible();
     app.event({ type: 'error', kind: 'denied' }); expect(screen.getByText(copy.denied)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: copy.fallback }));
@@ -149,7 +175,8 @@ describe('owner preview with explicitly deterministic recognizer adapter', () =>
     fireEvent.click(screen.getByRole('button', { name: 'Start camera' })); await waitFor(() => expect(app.recognizer.start).toHaveBeenCalled());
     app.event({ type: 'found', index: 0 });
     Object.assign(app.props, { [field]: field === 'projectVersion' ? 4 : field === 'blocked' ? true : 'another' }); app.rerenderProps();
-    expect(app.stop).toHaveBeenCalled(); expect(URL.revokeObjectURL).toHaveBeenCalled();
+    expect(app.stop).toHaveBeenCalled();
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
     await act(async () => pending.resolve({ ...descriptor(), reveal: { ...descriptor().reveal!, contentPath: `${contentPath}&targetId=${targetId}` } }));
     expect(screen.queryByText('Our saved memory')).not.toBeInTheDocument();
     expect(app.arBytes).toHaveBeenCalledTimes(1);
@@ -165,7 +192,8 @@ describe('owner preview with explicitly deterministic recognizer adapter', () =>
     const pending = deferred<Blob>(); app.arBytes.mockReturnValue(pending.promise); app.event({ type: 'found', index: 0 });
     await waitFor(() => expect(app.arBytes).toHaveBeenCalledTimes(2)); app.event({ type: 'lost' });
     await act(async () => pending.resolve(new Blob(['image'], { type: 'image/png' })));
-    expect(screen.queryByText('Our saved memory')).not.toBeInTheDocument(); expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Our saved memory')).not.toBeInTheDocument();
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
   });
   it('guards saved revision/dirty state and allows fallback when target unavailable', async () => {
     const value = descriptor(); value.target = null; value.config!.status = 'PREPARING';

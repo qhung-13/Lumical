@@ -1,5 +1,5 @@
 import type { TransactionContext } from '../../../platform/database/application/transactions';
-import type { ARWrite, EventWrite, MonthPatch } from '../domain/personalization';
+import type { ARMappingConfirmation, ARWrite, EventWrite, MonthPatch } from '../domain/personalization';
 import type {
   ProjectFacts,
   ProjectOrderHistory,
@@ -145,6 +145,10 @@ export abstract class ProjectRepository {
   abstract arConfig(project: ProjectRecord, context: TransactionContext): Promise<ARConfigRecord | null>;
 
   abstract arPreview(project: ProjectRecord, context: TransactionContext): Promise<ARPreviewRecord>;
+
+  abstract confirmARMapping(
+    project: ProjectRecord, pins: ARMappingConfirmation, now: Date, context: TransactionContext,
+  ): Promise<void>;
 
   abstract deleteAR(project: ProjectRecord, now: Date, context: TransactionContext): Promise<boolean>;
 

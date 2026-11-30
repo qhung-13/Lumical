@@ -73,6 +73,12 @@ export class ARWriteDto {
   readableText: string;
 }
 
+export class ARMappingConfirmationDto {
+  @ApiProperty({ type: String, format: 'uuid' }) artifactId: string;
+  @ApiProperty({ type: String, format: 'uuid' }) revealAssetId: string;
+  @ApiProperty(version) revealContentVersion: number;
+}
+
 export class SpecialDateRevisionDto extends SpecialDateDto {
   @ApiProperty(version) projectVersion: number;
 }

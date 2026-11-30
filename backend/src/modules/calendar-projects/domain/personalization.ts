@@ -26,6 +26,12 @@ export interface ARWrite {
   readableText: string;
 }
 
+export interface ARMappingConfirmation {
+  artifactId: string;
+  revealAssetId: string;
+  revealContentVersion: number;
+}
+
 function fields(
   input: unknown,
   allowed: readonly string[],
@@ -129,6 +135,20 @@ export function arWrite(input: unknown): ARWrite {
     monthNumber: monthNumber(value.monthNumber),
     revealAssetId: mediaId(value.revealAssetId, 'revealAssetId'),
     readableText: projectText(value.readableText, 'readableText'),
+  };
+}
+
+export function arMappingConfirmation(input: unknown): ARMappingConfirmation {
+  const value = fields(input, ['artifactId', 'revealAssetId', 'revealContentVersion']);
+  const { artifactId, revealContentVersion } = value;
+  if (typeof artifactId !== 'string' || !uuid.test(artifactId) ||
+      typeof revealContentVersion !== 'number' || !Number.isSafeInteger(revealContentVersion) ||
+      revealContentVersion < 1 || revealContentVersion > 2147483647)
+    throw new ProjectError('VALIDATION_FAILED');
+  return {
+    artifactId: artifactId.toLowerCase(),
+    revealAssetId: mediaId(value.revealAssetId, 'revealAssetId'),
+    revealContentVersion,
   };
 }
 

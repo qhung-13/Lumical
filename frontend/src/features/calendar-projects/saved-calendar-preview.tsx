@@ -23,9 +23,12 @@ function MonthCalendar({ data, snapshot, locale }: { data: SavedPreviewMonth; sn
   return <article className={styles.month} aria-label={`${monthName} ${snapshot.year}`}>
     <header className={styles.monthHeader}><div><h2>{monthName}</h2><span>{snapshot.year}</span></div><span className={styles.savedCount}>{text.image(data.images.length)}</span></header>
     <div className={styles.photos} data-layout={snapshot.layout}>
-      {data.images.length ? data.images.map((image, index) => image.contentPath === `/api/v1/media/${image.assetId}/content`
-        ? <PrivatePreviewImage key={`${image.assetId}-${index}`} src={image.contentPath} alt={image.altText} unavailable={text.unavailablePhoto} />
-        : <div key={`${image.assetId}-${index}`} className={styles.photoPlaceholder} role="img" aria-label={text.unavailablePhoto}>{text.unavailablePhoto}</div>)
+      {data.images.length ? data.images.map((image, index) => {
+        const photo = image.contentPath === `/api/v1/media/${image.assetId}/content`
+          ? <PrivatePreviewImage src={image.contentPath} alt={image.altText} unavailable={text.unavailablePhoto} />
+          : <div className={styles.photoPlaceholder} role="img" aria-label={text.unavailablePhoto}>{text.unavailablePhoto}</div>;
+        return <div key={`${image.assetId}-${index}`} className={index === 0 ? styles.primaryPhoto : undefined}>{photo}</div>;
+      })
         : <p className={styles.photoPlaceholder}>{text.noImage}</p>}
     </div>
     <table className={styles.calendar}><caption>{monthName} {snapshot.year}</caption><thead><tr>{savedCalendarPreviewWeekdays[locale].map((day, index) => <th key={day} scope="col" aria-label={day}>{savedCalendarPreviewWeekdayLabels[locale][index]}</th>)}</tr></thead>
@@ -52,7 +55,7 @@ export function SavedCalendarPreview({ snapshot, locale, actorId, canReview = tr
   }
   const currentReview = reviewScopeMatches && review.acknowledged;
   const staleReview = review.invalidated || (review.acknowledged && !reviewScopeMatches);
-  const handoffHref = snapshot.status === 'WORKING' && currentReview && snapshot.readiness.finalizationContentReady
+  const handoffHref = canReview && snapshot.status === 'WORKING' && currentReview && snapshot.readiness.finalizationContentReady
     ? finalizationHandoffHref(snapshot.projectId, snapshot.projectVersion)
     : null;
   const ordered = useMemo(() => [...snapshot.months].sort((a, b) => a.monthNumber - b.monthNumber), [snapshot.months]);
@@ -76,7 +79,7 @@ export function SavedCalendarPreview({ snapshot, locale, actorId, canReview = tr
       {([
         { title: text.previewStatus, ready: snapshot.readiness.previewReady, issues: snapshot.readiness.issues.preview },
         { title: text.arStatus, ready: snapshot.readiness.arReady, issues: snapshot.readiness.issues.ar },
-        { title: text.contentStatus, ready: snapshot.readiness.orderReady, issues: snapshot.readiness.issues.order },
+        { title: text.contentStatus, ready: snapshot.readiness.finalizationContentReady, issues: snapshot.readiness.issues.order.filter(code => code !== 'PROJECT_REVIEW_REQUIRED') },
       ] as const).map(section => <div className={styles.readinessGroup} key={section.title}>
         <h3>{section.title}</h3>
         <p>{section.ready ? text.projectChecksPassed : text.projectChecksRemain}</p>
@@ -92,7 +95,7 @@ export function SavedCalendarPreview({ snapshot, locale, actorId, canReview = tr
       <div className={styles.handoff}>
         <Button disabled={!handoffHref} aria-describedby="finalization-readiness-status"
           onClick={() => { if (handoffHref) router.push(handoffHref); }}>{text.finalizeHandoff}</Button>
-        <p id="finalization-readiness-status">{handoffHref ? text.finalizeReady : !snapshot.readiness.finalizationContentReady
+        <p id="finalization-readiness-status">{!canReview ? text.verificationRequired : handoffHref ? text.finalizeReady : !snapshot.readiness.finalizationContentReady
           ? text.finalizationNotReady : !currentReview ? text.finalizationReviewRequired : text.finalizationNotReady}</p>
       </div>
     </section>

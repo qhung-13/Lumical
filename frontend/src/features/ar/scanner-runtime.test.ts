@@ -32,10 +32,10 @@ function events() {
   };
 }
 
-function harness(options: { width?: number; height?: number; permissionPending?: boolean; targetsPending?: boolean; teardownThrows?: boolean } = {}) {
+function harness(options: { width?: number; height?: number; permissionPending?: boolean; warmupPending?: boolean; teardownThrows?: boolean } = {}) {
   const global = events();
   const permission = deferred<unknown>();
-  const targets = deferred<{ dimensions: number[][] }>();
+  const warmup = deferred<void>();
   const tracks = [{ stop: vi.fn() }, { stop: vi.fn() }];
   const stream = { getTracks: () => tracks };
   const videoEvents = events();
@@ -57,16 +57,20 @@ function harness(options: { width?: number; height?: number; permissionPending?:
   const nativeMessage = worker.onmessage;
   const stopProcessVideo = vi.fn(() => { if (options.teardownThrows) throw new Error('stop failed'); });
   const dispose = vi.fn(() => { if (options.teardownThrows) throw new Error('dispose failed'); });
-  const dummyRun = vi.fn(async () => snapshot('dummyRun'));
+  const dummyRun = vi.fn(async () => {
+    snapshot('dummyRun');
+    if (options.warmupPending) await warmup.promise;
+  });
   const processVideo = vi.fn(() => { snapshot('processVideo'); }); // pinned method returns void
   const construct = vi.fn();
+  const addImageTargetsFromBuffer = vi.fn(() => ({ dimensions: [[100, 100]] }));
   class Controller {
     worker = worker;
     stopProcessVideo = stopProcessVideo;
     dispose = dispose;
     dummyRun = dummyRun;
     processVideo = processVideo;
-    addImageTargets = vi.fn(() => options.targetsPending ? targets.promise : Promise.resolve({ dimensions: [[100, 100]] }));
+    addImageTargetsFromBuffer = addImageTargetsFromBuffer;
     constructor(input: { inputWidth: number; inputHeight: number }) {
       construct(input);
       snapshots.push({ stage: 'constructor', width: video.width, height: video.height, ...input });
@@ -74,18 +78,18 @@ function harness(options: { width?: number; height?: number; permissionPending?:
   }
   const parent = { postMessage: vi.fn() };
   runInNewContext(source, {
-    Controller, document: { querySelector: () => video, documentElement: { lang: '' } },
+    ArrayBuffer, Controller, document: { querySelector: () => video, documentElement: { lang: '' } },
     parent, location: { origin: 'https://scanner.test' }, isSecureContext: true,
     navigator: { mediaDevices: { getUserMedia: vi.fn(() => options.permissionPending ? permission.promise : Promise.resolve(stream)) } },
     addEventListener: global.addEventListener,
   }, { filename: 'scanner.js' });
-  const message = (type: string) => global.emit('message', {
+  const message = (type: string, artifact: unknown = new ArrayBuffer(8)) => global.emit('message', {
     source: parent, origin: 'https://scanner.test',
-    data: { scope: 'lumical-owner-ar', type, url: 'blob:https://scanner.test/target', camera: 'Camera', locale: 'en' },
+    data: { scope: 'lumical-owner-ar', type, artifact, camera: 'Camera', locale: 'en' },
   }).results[0] as Promise<void>;
   const sent = () => parent.postMessage.mock.calls.map(([data]) => data);
-  return { global, video, worker, nativeMessage, message, sent, tracks, stream, permission, targets,
-    snapshots, construct, dummyRun, processVideo, stopProcessVideo, dispose };
+  return { global, video, worker, nativeMessage, message, sent, tracks, stream, permission, warmup,
+    snapshots, construct, addImageTargetsFromBuffer, dummyRun, processVideo, stopProcessVideo, dispose };
 }
 
 function expectReleased(h: ReturnType<typeof harness>) {
@@ -100,7 +104,9 @@ function expectReleased(h: ReturnType<typeof harness>) {
 describe('shipped scanner runtime lifecycle (not recognition evidence)', () => {
   it('sets positive intrinsic element dimensions before constructor, warmup and processing', async () => {
     const h = harness();
-    await h.message('start');
+    const artifact = new ArrayBuffer(8);
+    await h.message('start', artifact);
+    expect(h.addImageTargetsFromBuffer).toHaveBeenCalledExactlyOnceWith(artifact);
     expect(h.snapshots).toEqual([
       { stage: 'constructor', width: 1280, height: 720, inputWidth: 1280, inputHeight: 720, maxTrack: 1, onUpdate: expect.any(Function) },
       { stage: 'dummyRun', width: 1280, height: 720 },
@@ -109,6 +115,14 @@ describe('shipped scanner runtime lifecycle (not recognition evidence)', () => {
     expect(h.sent().map(event => event.type)).toEqual(['ready', 'scanning']);
     expect(h.worker.onmessage).toBe(h.nativeMessage);
     await h.message('stop');
+  });
+
+  it.each(['blob:https://scanner.test/target', new ArrayBuffer(0), new ArrayBuffer(8 * 1024 * 1024 + 1)])('rejects invalid artifact input before starting MindAR (%s)', async artifact => {
+    const h = harness();
+    await h.message('start', artifact);
+    expect(h.construct).not.toHaveBeenCalled();
+    expect(h.video.srcObject).toBeNull();
+    expect(h.sent().at(-1)).toMatchObject({ type: 'error', kind: 'failed' });
   });
 
   it.each([{ width: 0 }, { height: 0 }, { width: -1 }, { height: NaN }, { width: Infinity }, { height: 1.5 }])('rejects invalid intrinsic dimensions %j', async options => {
@@ -177,13 +191,13 @@ describe('shipped scanner runtime lifecycle (not recognition evidence)', () => {
     expectReleased(h);
   });
 
-  it('handles worker failure while target setup is pending, never resumes scanning', async () => {
-    const h = harness({ targetsPending: true });
+  it('handles worker failure during warmup without resuming scanning', async () => {
+    const h = harness({ warmupPending: true });
     const start = h.message('start');
     for (let i = 0; i < 8; i++) await Promise.resolve();
     expect(h.construct).toHaveBeenCalledOnce();
     h.worker.emit('error');
-    h.targets.resolve({ dimensions: [[100, 100]] });
+    h.warmup.resolve();
     await start;
     expectReleased(h);
     expect(h.processVideo).not.toHaveBeenCalled();

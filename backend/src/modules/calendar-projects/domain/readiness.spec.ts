@@ -53,6 +53,7 @@ function complete(): ReadinessSnapshot {
       reveal: media(),
       mappingReview: review,
       target: {
+        artifactId: 'artifact',
         projectId,
         ownerId,
         sourceRevision: 7,

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { parentPort, workerData } from 'node:worker_threads';
-import sharp from 'sharp';
+import { renderPrimaryPhoto } from './primary-photo-raster.js';
 import * as tf from '@tensorflow/tfjs';
 // MindAR (MIT), TF.js (Apache-2.0), and Sharp (Apache-2.0) run locally.
 // Preserve their distributed license notices. This adapter uses the CPU
@@ -39,16 +39,8 @@ class NodeCompiler extends BaseCompiler {
   }
 }
 
-async function compile(source: Uint8Array) {
-  const decoded = await sharp(source, { limitInputPixels: 40_000_000 })
-    .autoOrient()
-    .resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
-    .flatten({ background: '#ffffff' })
-    .toColourspace('srgb')
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true })
-    .catch(() => null);
+async function compile({ source, aspect }: { source: Uint8Array; aspect: 1 | 2 }) {
+  const decoded = await renderPrimaryPhoto(source, aspect);
   if (!decoded) return null;
   const { width, height } = decoded.info;
   if (width < 64 || height < 64) return null;
@@ -81,7 +73,7 @@ async function compile(source: Uint8Array) {
     .update(`${width}x${height}:`)
     .update(decoded.data)
     .digest('hex');
-  return { bytes, pixelDigest };
+  return { bytes, pixelDigest, regionWidth: width, regionHeight: height };
 }
 
-parentPort?.postMessage(await compile(workerData as Uint8Array));
+parentPort?.postMessage(await compile(workerData as Parameters<typeof compile>[0]));

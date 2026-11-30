@@ -19,6 +19,7 @@ function fixture() {
     },
     calendarProject: { findUnique: jest.fn().mockResolvedValue({
       id: 'project', ownerId: 'owner', status: 'WORKING', version: 3,
+      baselineStyle: { version: 1, type: 'PHOTO_FOCUS', monthCount: 12, maxImagesPerMonth: 4 },
       owner: { status: 'ACTIVE' },
       projectARExperience_project: {
         preparationStatus: 'PREPARING', targetArtifactId: null, sourceRevision: 3,
@@ -71,4 +72,12 @@ it('does not finish or reschedule a claim when its lease fence is lost', async (
   await jobs.finish(claim, { kind: 'RETRY' });
   expect(client.calendarProject.findUnique).not.toHaveBeenCalled();
   expect(client.jobRecord.update).not.toHaveBeenCalled();
+});
+
+it('rejects an invalid saved baseline before resolving or compiling an image', async () => {
+  const { jobs, client, claim } = fixture();
+  const valid = await client.calendarProject.findUnique();
+  client.calendarProject.findUnique.mockResolvedValue({ ...valid, baselineStyle: {} });
+  await expect(jobs.source(claim)).resolves.toBe('INVALID');
+  expect(client.projectMonthMedia.findFirst).not.toHaveBeenCalled();
 });

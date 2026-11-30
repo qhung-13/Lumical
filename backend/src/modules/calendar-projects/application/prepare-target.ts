@@ -5,6 +5,8 @@ import {
   type OwnedMedia,
 } from '../../media/application/owner-media';
 import type { DurableJobHandler } from '../../../platform/jobs/job-runner';
+import type { ProjectLayoutType } from '../domain/project';
+import { primaryPhotoAspect, validPrimaryPhotoRaster } from '../domain/primary-photo';
 import {
   InvalidTarget,
   MAX_TARGET_BYTES,
@@ -30,6 +32,7 @@ export type PreparationSource = {
   ownerId: string;
   revision: number;
   monthNumber: number;
+  layout: ProjectLayoutType;
   source: OwnedMedia & { storageKey: string; verifiedBytes: number };
   revealAssetId: string;
   revealContentVersion: number;
@@ -39,6 +42,8 @@ export type PreparedTarget = {
   source: PreparationSource;
   sourceDigest: string;
   pixelDigest: string;
+  regionWidth: number;
+  regionHeight: number;
   bytes: Uint8Array;
 };
 
@@ -129,12 +134,14 @@ export class PrepareTarget implements DurableJobHandler {
       }
       if (offset !== bytes.length) return { kind: 'RETRY' };
       const sourceDigest = sha256(bytes);
-      const artifact = await this.compiler.compile(bytes, signal);
+      const aspect = primaryPhotoAspect(source.layout);
+      const artifact = await this.compiler.compile(bytes, aspect, signal);
       signal.throwIfAborted();
       if (
         !artifact.bytes.length ||
         artifact.bytes.length > MAX_TARGET_BYTES ||
-        !/^[a-f0-9]{64}$/.test(artifact.pixelDigest)
+        !/^[a-f0-9]{64}$/.test(artifact.pixelDigest) ||
+        !validPrimaryPhotoRaster(artifact.regionWidth, artifact.regionHeight, aspect)
       )
         return { kind: 'INVALID' };
       return {

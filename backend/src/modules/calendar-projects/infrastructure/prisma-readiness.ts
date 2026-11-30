@@ -6,9 +6,12 @@ import {
 import { PrismaTransactions } from '../../../platform/database/infrastructure/prisma-transactions';
 import { ReadinessRepository } from '../application/readiness-repository';
 import type { ProjectRecord } from '../application/project-repository';
-import { usable, type ReadinessMedia, type ReadinessSnapshot } from '../domain/readiness';
+import { ownerRevealBinding, usable, type ReadinessMedia, type ReadinessSnapshot } from '../domain/readiness';
 import { sha256 } from '../application/prepare-target';
 import { MINDAR_COMPILER, SOURCE_TRANSFORM } from './mindar-compiler';
+import { projectLayout } from '../domain/project';
+import { primaryPhotoAspect, validPrimaryPhotoRaster } from '../domain/primary-photo';
+import { arMappingFingerprint } from './ar-mapping-fingerprint';
 
 @Injectable()
 export class PrismaReadinessRepository extends ReadinessRepository {
@@ -34,7 +37,7 @@ export class PrismaReadinessRepository extends ReadinessRepository {
         projectMonthMedia_month: {
           where: { ownerId, projectId },
           orderBy: { position: 'asc' },
-          select: { assetId: true, crop: true },
+          select: { assetId: true, crop: true, position: true },
         },
       },
     });
@@ -47,6 +50,8 @@ export class PrismaReadinessRepository extends ReadinessRepository {
         readableText: true,
         sourceRevision: true,
         preparationStatus: true,
+        mappingConfirmationDigest: true,
+        mappingConfirmedAt: true,
         artifact: {
           select: {
             projectId: true,
@@ -110,17 +115,18 @@ export class PrismaReadinessRepository extends ReadinessRepository {
     );
     const artifact = ar?.artifact;
     const metadata = artifact?.adapterMetadata;
-    const source =
-      ar &&
-      media.get(
-        months.find((month) => month.monthNumber === ar.monthNumber)
-          ?.projectMonthMedia_month[0]?.assetId ?? '',
-      );
+    const primary = ar && months.find((month) => month.monthNumber === ar.monthNumber)
+      ?.projectMonthMedia_month.find((image) => image.position === 0);
+    const source = primary && media.get(primary.assetId);
+    const layout = projectLayout(project.baselineStyle).type;
     const reveal = ar && media.get(ar.revealAssetId);
+    const fallback = ar && ownerRevealBinding(project, ar, reveal ?? null);
     let proof = null;
     if (
-      ar &&
+      ar?.preparationStatus === 'READY' &&
       artifact?.status === 'READY' &&
+      artifact.projectId === projectId &&
+      artifact.ownerId === ownerId &&
       artifact.preparedAt &&
       artifact.sourceRevision === project.version &&
       artifact.artifactBytes?.length &&
@@ -129,24 +135,17 @@ export class PrismaReadinessRepository extends ReadinessRepository {
       !Array.isArray(metadata) &&
       metadata.compiler === MINDAR_COMPILER &&
       metadata.transform === SOURCE_TRANSFORM &&
-      months.find(month => month.monthNumber === ar.monthNumber)?.projectMonthMedia_month[0]?.crop === null &&
+      primary?.crop === null &&
+      metadata.layout === layout &&
+      validPrimaryPhotoRaster(metadata.regionWidth, metadata.regionHeight, primaryPhotoAspect(layout)) &&
       source?.category === 'IMAGE' &&
       usable(source, ownerId) &&
-      usable(reveal || null, ownerId) &&
-      ar.revealContentVersion === reveal?.contentVersion &&
-      source?.status === 'READY' &&
-      source.verified &&
-      source.hasStorage &&
-      !source.deleted &&
-      reveal?.status === 'READY' &&
-      reveal.verified &&
-      reveal.hasStorage &&
-      !reveal.deleted &&
+      fallback &&
       metadata.monthNumber === ar.monthNumber &&
       metadata.sourceAssetId === source.id &&
       metadata.sourceContentVersion === source.contentVersion &&
-      metadata.revealAssetId === reveal.id &&
-      metadata.revealContentVersion === reveal.contentVersion &&
+      metadata.revealAssetId === fallback.revealAssetId &&
+      metadata.revealContentVersion === fallback.revealContentVersion &&
       typeof metadata.sourceDigest === 'string' &&
       /^[a-f0-9]{64}$/.test(metadata.sourceDigest) &&
       typeof metadata.pixelDigest === 'string' &&
@@ -159,12 +158,13 @@ export class PrismaReadinessRepository extends ReadinessRepository {
         proof = {
           artifactDigest,
           sourceDigest: metadata.sourceDigest,
-          revealAssetId: reveal.id,
-          revealContentVersion: reveal.contentVersion,
-          fallback: null,
+          revealAssetId: fallback.revealAssetId,
+          revealContentVersion: fallback.revealContentVersion,
+          fallback,
         };
       }
     }
+    const mappingDigest = artifact && proof && arMappingFingerprint(artifact.id, artifact.targetId, proof);
     return {
       project: {
         id: project.id,
@@ -192,6 +192,7 @@ export class PrismaReadinessRepository extends ReadinessRepository {
             reveal: media.get(ar.revealAssetId) ?? null,
             target: artifact
               ? {
+                  artifactId: artifact.id,
                   projectId: artifact.projectId,
                   ownerId: artifact.ownerId,
                   sourceRevision: artifact.sourceRevision,
@@ -201,7 +202,9 @@ export class PrismaReadinessRepository extends ReadinessRepository {
                   proof,
                 }
               : null,
-            mappingReview: null,
+            mappingReview: mappingDigest && ar.mappingConfirmedAt && ar.mappingConfirmationDigest === mappingDigest && artifact
+              ? { projectId, ownerId, projectVersion: project.version, targetId: artifact.targetId }
+              : null,
           }
         : null,
       review: null,

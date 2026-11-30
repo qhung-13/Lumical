@@ -17,9 +17,13 @@ export function SavedCalendarPreviewPage({ id }: { id: string }) {
   const { manager, state } = useIdentity();
   const { locale } = usePreferences();
   const copy = projectCopy[locale];
+  const previewCopy = savedCalendarPreviewCopy[locale];
   const actorId = state.principal?.id ?? 'anonymous';
-  const api = useMemo(() => projectApi({ csrf: manager.csrfToken, epoch: manager.requestEpoch, unauthorized: () => manager.bootstrap() }), [manager]);
+  const api = useMemo(() => projectApi({ csrf: manager.csrfToken, epoch: manager.requestEpoch, unauthorized: manager.invalidate }), [manager]);
   const query = useQuery({ ...projectPreviewOptions(actorId, id, api), enabled: state.phase === 'authenticated' });
+  const errorStatus = query.error instanceof ProjectApiError ? query.error.status : undefined;
+  const conflict = errorStatus === 412;
+  const stale = query.isError && !!query.data && errorStatus !== undefined && errorStatus >= 500;
   const back = `/projects/${encodeURIComponent(id)}`;
   return <PublicShell><div className={styles.page}>
     <Link className={styles.back} href={back}>← {copy.detail}</Link>
@@ -29,12 +33,12 @@ export function SavedCalendarPreviewPage({ id }: { id: string }) {
       <p>{copy.signIn}</p><Link href={`/login?next=${encodeURIComponent(`${back}/preview`)}`}>{copy.signIn}</Link>
     </section>}
     {state.phase === 'authenticated' && query.isPending && <p role="status">{copy.loading}</p>}
-    {state.phase === 'authenticated' && query.isError && <section className={styles.panel} role={query.error instanceof Error && 'status' in query.error && query.error.status === 404 ? 'status' : 'alert'}>
-      <p>{query.error instanceof ProjectApiError && query.error.status === 412 ? savedCalendarPreviewCopy[locale].versionConflict : query.error instanceof Error && 'status' in query.error && query.error.status === 404 ? copy.notFound : copy.detailError}</p>
-      <Button disabled={query.isFetching} onClick={() => void query.refetch()}>{query.error instanceof ProjectApiError && query.error.status === 412 ? savedCalendarPreviewCopy[locale].refreshPreview : copy.retry}</Button>
+    {state.phase === 'authenticated' && query.isError && <section className={styles.panel} role={errorStatus === 404 ? 'status' : 'alert'}>
+      <p>{conflict ? previewCopy.versionConflict : errorStatus === 404 ? copy.notFound : errorStatus === 403 ? previewCopy.accessDenied : stale ? previewCopy.staleSnapshot : copy.detailError}</p>
+      <Button disabled={query.isFetching} onClick={() => void query.refetch()}>{conflict ? previewCopy.refreshPreview : copy.retry}</Button>
     </section>}
-    {state.phase === 'authenticated' && query.data && <SavedCalendarPreview key={`${actorId}:${id}:${query.isError && query.error instanceof ProjectApiError && query.error.status === 412 ? 'conflict' : 'current'}`}
+    {state.phase === 'authenticated' && query.data && (!query.isError || stale) && <SavedCalendarPreview key={`${actorId}:${manager.requestEpoch()}:${id}`}
       snapshot={savedCalendarPreviewFromDto(query.data)} locale={locale} actorId={actorId}
-      canReview={!(query.isError && query.error instanceof ProjectApiError && query.error.status === 412)} />}
+      canReview={state.mutationReady && query.isSuccess && !query.isFetching} />}
   </div></PublicShell>;
 }

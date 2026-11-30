@@ -217,6 +217,8 @@ export function projectApi(options: ProjectApiOptions) {
     ar: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/ar/config`, 'GET', parseAR, signal),
     arPreview: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/ar/preview`, 'GET', parseARPreview, signal),
     arReveal: (id: string, version: number, targetId?: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/ar/reveal?projectVersion=${version}${targetId ? `&targetId=${encodeURIComponent(targetId)}` : ''}`, 'GET', parseARPreview, signal),
+    confirmARMapping: (id: string, version: number, pins: operations['confirmProjectARMapping']['requestBody']['content']['application/json'], signal?: AbortSignal) =>
+      request(`/projects/${encodeURIComponent(id)}/ar/mapping-confirmation`, 'PUT', () => undefined, signal, pins, undefined, version),
     arBytes: async (path: string, signal: AbortSignal): Promise<Blob> => {
       if (!/^\/api\/v1\/projects\/[0-9a-f-]+\/ar\/(?:targets\/[0-9a-f-]+\/artifact|reveal\/content)\?projectVersion=[1-9][0-9]*(?:&targetId=[0-9a-f-]+)?$/i.test(path)) throw new ProjectApiError('INVALID_CONTENT_PATH', 502);
       const epoch = options.epoch?.();

@@ -2,7 +2,7 @@ import { HttpException, Inject, Injectable } from '@nestjs/common';
 import type { TransactionContext } from '../../../platform/database/application/transactions';
 import { createHash } from 'node:crypto';
 import { OwnerMediaRepository } from '../../media/application/owner-media';
-import { arWrite, assertAttachable, assertEventYear, eventWrite, monthNumber, monthPatch } from '../domain/personalization';
+import { arMappingConfirmation, arWrite, assertAttachable, assertEventYear, eventWrite, monthNumber, monthPatch } from '../domain/personalization';
 import { ActiveAccounts, Clock } from '../../identity/application/ports';
 import {
   type ActiveAccountPrincipal,
@@ -425,6 +425,13 @@ export class ProjectOwnerService {
     return this.edit(id, etag, browser, async (project, context) => {
       await this.repository.deleteSpecialDate(project, eventId, context);
       return this.repository.advanceVersion(project, this.clock.now(), context);
+    });
+  }
+
+  async confirmARMapping(id: string, input: unknown, etag: string | undefined, browser: ProjectBrowserContext) {
+    return this.edit(id, etag, browser, async (project, context) => {
+      await this.repository.confirmARMapping(project, arMappingConfirmation(input), this.clock.now(), context);
+      return project.version;
     });
   }
 

@@ -1,0 +1,233 @@
+{
+  "environment": {
+    "date": "2026-11-30T07:12:50.645Z",
+    "commit": "336c2f829ad413413514766540987e33d0e3682a",
+    "branch": "fix/i08-final-integration-hardening",
+    "node": "v24.21.0",
+    "pnpm": "11.22.0",
+    "docker": "Docker version 29.6.1, build 8900f1d",
+    "postgresImage": "postgres:17.11-bookworm",
+    "platform": "win32/x64",
+    "syntheticSource": "spikes/ar/fixtures/targets/version-a.png",
+    "syntheticReveal": "spikes/ar/fixtures/targets/version-b.png",
+    "command": "pnpm --dir backend run test:readiness-acceptance --json",
+    "workingTreeModified": true,
+    "substitutions": [
+      "MediaContent.fetch by fixture asset",
+      "controlled Clock",
+      "synthetic Project and media rows"
+    ],
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg12+2)"
+  },
+  "preparation": {
+    "artifactBytes": 709801,
+    "compileMs": 16039,
+    "targetId": "621678f8-c2a4-4810-9791-c9b72bcb01b8",
+    "sourceDigest": "7e48cd1fc984d7065470c2fb459668e134d51fce11e8e919034c0ff5bae258ea",
+    "pixelDigest": "6d8c404eca44c8bab02828fa6afb3bf0b6bc771bb9e983d0f317fe6945450a0d",
+    "artifactDigest": "1ad23002a8899e969ecd4cca4432e3d1772f30d1096fe688806ab2cfc60c3184",
+    "layout": "PHOTO_FOCUS",
+    "transform": "primary-month-slot/auto-orient/center-cover-1024/white-srgb/v2",
+    "regionWidth": 1024,
+    "regionHeight": 512
+  },
+  "cases": [
+    {
+      "id": "P06-01",
+      "title": "Fresh setup: owner write -> after-commit AR_PREPARE job -> real MindAR compile -> revision-pinned READY artifact",
+      "status": "PASS",
+      "ms": 17116,
+      "detail": {
+        "recipe": "real MindARTargetCompiler / worker_threads / tfjs 4.22.0",
+        "fetchCalls": 1,
+        "compileMs": 16039,
+        "artifactBytes": 709801,
+        "artifactReferencePinned": true,
+        "sourceRevision": 3,
+        "targetId": "621678f8-c2a4-4810-9791-c9b72bcb01b8",
+        "digests": {
+          "source": "7e48cd1fc984d7065470c2fb459668e134d51fce11e8e919034c0ff5bae258ea",
+          "pixel": "6d8c404eca44c8bab02828fa6afb3bf0b6bc771bb9e983d0f317fe6945450a0d",
+          "artifact": "1ad23002a8899e969ecd4cca4432e3d1772f30d1096fe688806ab2cfc60c3184"
+        }
+      }
+    },
+    {
+      "id": "P06-02",
+      "title": "Owner target + reveal + authorized camera-free fallback resolve identical authorized content",
+      "status": "PASS",
+      "ms": 2908,
+      "detail": {
+        "targetId": "621678f8-c2a4-4810-9791-c9b72bcb01b8",
+        "readableTextEqual": true,
+        "fallbackBytesEqual": true,
+        "revealDigest": "0fb2b98d9b8d85f10fc0350431a1a8c0adce6d16b25a0bd844d16fb64b171924",
+        "targetBytesEqual": true,
+        "prefix": "82a17602a8646174614c6973"
+      }
+    },
+    {
+      "id": "P06-03",
+      "title": "Wrong-owner, unknown, stale and unready targets fail closed without leaking other-owner bytes",
+      "status": "PASS",
+      "ms": 1488,
+      "detail": {
+        "anonymous": 401,
+        "foreignOwner": 404,
+        "unknownProject": 404,
+        "unknownTarget": 404,
+        "staleRevision": 412,
+        "unreadyStates": [
+          "PREPARING",
+          "UNAVAILABLE"
+        ],
+        "corruptReferenceRejected": "23514",
+        "unverifiedProvenance": "fail-closed"
+      }
+    },
+    {
+      "id": "P06-04",
+      "title": "Zero Special Dates, authorized mapping confirmation, and positive PostgreSQL Preview readiness",
+      "status": "PASS",
+      "ms": 1499,
+      "detail": {
+        "emptyMonths": 12,
+        "specialDates": 0,
+        "previewReady": true,
+        "genuinePreparation": "VERIFIED",
+        "beforeConfirmation": {
+          "previewReady": true,
+          "arReady": false,
+          "finalizationContentReady": false,
+          "orderReady": false,
+          "issues": {
+            "preview": [],
+            "ar": [
+              "AR_OWNER_CONFIRMATION_REQUIRED"
+            ],
+            "order": [
+              "AR_REQUIREMENTS_INCOMPLETE",
+              "PROJECT_REVIEW_REQUIRED"
+            ]
+          }
+        },
+        "afterConfirmation": {
+          "previewReady": true,
+          "arReady": true,
+          "finalizationContentReady": true,
+          "orderReady": false,
+          "issues": {
+            "preview": [],
+            "ar": [],
+            "order": [
+              "PROJECT_REVIEW_REQUIRED"
+            ]
+          }
+        },
+        "concurrentConfirmationIdempotent": true
+      }
+    },
+    {
+      "id": "P06-05",
+      "title": "Late preparation finishing after a content edit is CANCELLED/AR_SOURCE_STALE and publishes no artifact",
+      "status": "PASS",
+      "ms": 15358,
+      "detail": {
+        "job": {
+          "condition": "CANCELLED",
+          "safe_error_code": "AR_SOURCE_STALE",
+          "attempts": 1
+        },
+        "artifacts": 0,
+        "currentRevision": 4,
+        "preparation": "STALE",
+        "publicArReady": false
+      }
+    },
+    {
+      "id": "P06-06",
+      "title": "A newer AR write pins a new artifact; prior reference/bytes remain unchanged and the old target stops resolving",
+      "status": "PASS",
+      "ms": 10921,
+      "detail": {
+        "artifacts": 2,
+        "priorReferenceUnchanged": true,
+        "priorBytesUnchanged": true,
+        "priorTargetStillServed": false,
+        "newRevision": 4,
+        "newTargetId": "d7650717-8635-4af3-bef4-0667e5ac0861",
+        "revealRevocationDenied": true
+      }
+    },
+    {
+      "id": "P06-07",
+      "title": "Cancel pending or leased preparation on account disable, exhaust retries and recover through owner resave",
+      "status": "PASS",
+      "ms": 17710,
+      "detail": {
+        "pendingCancelled": true,
+        "leasedCancelled": true,
+        "exhaustedAttempts": 3,
+        "recoveredRevision": 6,
+        "saveDeleteRaceFenced": true,
+        "collageRegion": {
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "V12",
+      "title": "Compiler/dependency licenses, local-only runtime and compatibility limits are recorded",
+      "status": "PASS",
+      "ms": 6,
+      "detail": {
+        "licenses": {
+          "mind-ar": {
+            "version": "1.2.5",
+            "license": "MIT"
+          },
+          "@tensorflow/tfjs": {
+            "version": "4.22.0",
+            "license": "Apache-2.0"
+          },
+          "sharp": {
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          }
+        },
+        "licenseFiles": {
+          "mind-ar": true,
+          "sharp": true,
+          "@tensorflow/tfjs": false
+        },
+        "scannerRuntimeCopiesLicenseAndNotice": true,
+        "paidArSdkOrService": "none",
+        "compile": {
+          "engine": "node worker_threads, maxOldGenerationSizeMb 256",
+          "nodes": "local CPU only (tfjs cpu backend)",
+          "networkProviders": "none",
+          "artifactBytes": 709801,
+          "compileMs": 16039
+        },
+        "compatibility": "MindAR 1.2.5 target format pinned to compiler identity in adapter metadata; compiler upgrades require fixture retest"
+      }
+    }
+  ],
+  "gates": {
+    "V08": "PARTIAL — canonical photo-region provenance verified for synthetic inputs. Genuine device and independent evidence are separate gates.",
+    "V12": "PASS — automated license/notice and local-runtime checks",
+    "V10": "NOT EXECUTED — requires a named human reviewer other than the implementer; procedure text or an automated rerun does not count",
+    "T16_T17": "NOT EXECUTED — requires a real mobile device/browser camera session over HTTPS"
+  },
+  "blockers": [
+    "Mapping confirmation API and additive migration implement the approved directions. Precise contract and migration await PR review.",
+    "GET /api/v1/projects/{id}/readiness returns 404: the readiness DTO/route decision (I08-P01 D1) is not approved.",
+    "V10 independent human reproduction and T16/T17 real-device recognition have no execution evidence in this environment."
+  ],
+  "result": {
+    "status": "PASS",
+    "casesPassed": 8,
+    "casesExecuted": 8
+  }
+}

@@ -11,6 +11,9 @@ export const ownerARCopy = {
     blocked: 'Save or discard edits and refresh the current Project revision before previewing.',
     mediaFailed: 'Media playback is unavailable. The saved readable text remains available below.',
     readable: 'Readable reveal', camera: 'Camera view',
+    confirmMapping: 'Confirm target and reveal',
+    mappingSaved: 'AR mapping confirmed for this saved revision.',
+    mappingFailed: 'The mapping could not be confirmed. Reload the saved configuration and try again.',
   },
   vi: {
     heading: 'Xem trước của chủ sở hữu', intro: 'Quét ảnh tháng đã lưu được chỉ định. Nhận diện không phải cấp quyền: máy chủ kiểm tra quyền truy cập trước mỗi lần hiển thị.',
@@ -24,5 +27,8 @@ export const ownerARCopy = {
     blocked: 'Lưu hoặc bỏ thay đổi và tải lại phiên bản dự án hiện tại trước khi xem trước.',
     mediaFailed: 'Không thể phát nội dung. Văn bản đã lưu vẫn có thể đọc bên dưới.',
     readable: 'Nội dung văn bản', camera: 'Khung camera',
+    confirmMapping: 'Xác nhận mục tiêu và nội dung AR',
+    mappingSaved: 'Đã xác nhận ánh xạ AR cho phiên bản đã lưu này.',
+    mappingFailed: 'Chưa thể xác nhận ánh xạ AR. Hãy tải lại cấu hình đã lưu và thử lại.',
   },
 } as const;

@@ -343,6 +343,8 @@ model ProjectARExperience {
   sourceRevision    Int               @map("source_revision")
   preparationStatus ARReadiness       @default(NOT_CONFIGURED) @map("preparation_status")
   targetArtifactId  String?           @map("target_artifact_id") @db.Uuid
+  mappingConfirmationDigest String?  @map("mapping_confirmation_digest") @db.VarChar(64)
+  mappingConfirmedAt DateTime?       @map("mapping_confirmed_at") @db.Timestamptz(3)
   project           CalendarProject   @relation("ProjectARExperience_project", fields: [projectId, ownerId], references: [id, ownerId], onDelete: Restrict, onUpdate: Restrict)
   asset             MediaAsset        @relation("ProjectARExperience_asset", fields: [revealAssetId, ownerId], references: [id, ownerId], onDelete: Restrict, onUpdate: Restrict)
   artifact          ARTargetArtifact? @relation("ProjectARExperience_artifact", fields: [targetArtifactId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)

@@ -10,6 +10,7 @@ import { PrismaTransactions } from '../../../platform/database/infrastructure/pr
 import { Clock } from '../../identity/application/ports';
 import { OwnerMediaRepository } from '../../media/application/owner-media';
 import { MEDIA_LIMITS } from '../../media/domain/media';
+import { projectLayout } from '../domain/project';
 import {
   AR_PREPARE,
   MAX_PREPARATION_ATTEMPTS,
@@ -94,6 +95,7 @@ export class PrismaPreparationJobs extends PreparationJobs {
         ownerId: true,
         status: true,
         version: true,
+        baselineStyle: true,
         owner: { select: { status: true } },
         projectARExperience_project: true,
       },
@@ -112,6 +114,13 @@ export class PrismaPreparationJobs extends PreparationJobs {
     )
       return null;
 
+    let layout;
+    try {
+      layout = projectLayout(project.baselineStyle).type;
+    } catch {
+      // Old or corrupt layout data cannot select a renderable target region.
+      return 'INVALID' as const;
+    }
     const image = await db.projectMonthMedia.findFirst({
       where: {
         projectId: project.id,
@@ -147,6 +156,7 @@ export class PrismaPreparationJobs extends PreparationJobs {
       ownerId: project.ownerId,
       revision: project.version,
       monthNumber: ar.monthNumber,
+      layout,
       source: {
         ...source,
         storageKey: source.storageKey,
@@ -186,10 +196,6 @@ export class PrismaPreparationJobs extends PreparationJobs {
       if (invalid) {
         condition = 'FAILED';
         safeErrorCode = 'AR_PREPARATION_UNAVAILABLE';
-        await db.projectARExperience.update({
-          where: { projectId: claim.objectId },
-          data: { preparationStatus: 'UNAVAILABLE', targetArtifactId: null },
-        });
       } else if (!stale) {
         if (outcome.kind === 'READY') {
           const artifact = await this.publish(db, outcome.target, now);
@@ -209,8 +215,16 @@ export class PrismaPreparationJobs extends PreparationJobs {
         } else {
           condition = 'FAILED';
           safeErrorCode = 'AR_PREPARATION_UNAVAILABLE';
-          await db.projectARExperience.update({
-            where: { projectId: claim.objectId },
+        }
+      }
+      if (condition === 'CANCELLED' || condition === 'FAILED') {
+        const prefix = `${AR_PREPARE}:${claim.objectId}:`;
+        const sourceRevision = Number(claim.operationIdentity.slice(prefix.length));
+        if (Number.isSafeInteger(sourceRevision) && sourceRevision > 0 && claim.operationIdentity === prefix + sourceRevision) {
+          // The lease is fenced and the Project root is locked. Update only
+          // the configuration this job owned, even if the root has advanced.
+          await db.projectARExperience.updateMany({
+            where: { projectId: claim.objectId, sourceRevision, preparationStatus: 'PREPARING', targetArtifactId: null },
             data: { preparationStatus: 'UNAVAILABLE' },
           });
         }
@@ -227,7 +241,7 @@ export class PrismaPreparationJobs extends PreparationJobs {
     target: Extract<PreparationOutcome, { kind: 'READY' }>['target'],
     now: Date,
   ) {
-    const { source, bytes, sourceDigest, pixelDigest } = target;
+    const { source, bytes, sourceDigest, pixelDigest, regionWidth, regionHeight } = target;
     const id = randomUUID();
     return db.aRTargetArtifact.create({
       data: {
@@ -243,6 +257,9 @@ export class PrismaPreparationJobs extends PreparationJobs {
           compiler: MINDAR_COMPILER,
           transform: SOURCE_TRANSFORM,
           monthNumber: source.monthNumber,
+          layout: source.layout,
+          regionWidth,
+          regionHeight,
           sourceDigest,
           pixelDigest,
           sourceAssetId: source.source.binding.assetId,

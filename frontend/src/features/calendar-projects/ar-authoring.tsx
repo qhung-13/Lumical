@@ -134,7 +134,8 @@ export function ARAuthoring({ actorId, projectId, projectVersion, projectStatus,
       {arPreview.isError && <p role="alert">{copy.previewFailed}</p>}
       {arPreview.data && <OwnerARPreview actorId={actorId} projectId={projectId} projectVersion={projectVersion}
         blocked={dirty || busy || needsReview || staleDraft || !versionMatches || !mutationReady || arPreview.isFetching || arPreview.isError}
-        preview={arPreview.data} api={api} />}
+        preview={arPreview.data} api={api}
+        onMappingConfirmed={() => void client.invalidateQueries({ queryKey: projectKeys.preview(actorId, projectId) })} />}
       {config && <section aria-labelledby={`${id}-current`}>
         <h3 id={`${id}-current`}>{copy.current}</h3>
         <dl className={styles.savedConfig}>

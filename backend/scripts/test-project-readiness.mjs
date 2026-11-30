@@ -142,10 +142,11 @@ await withDisposablePostgres(async ({ url }) => {
     };
     const owner = await register('readiness-owner');
     const other = await register('readiness-other');
-    const project = await projectFixture(db, owner.id, syntheticIds.revision, {
+    const photoFocusBaseline = {
       nameVi: 'Mẫu', nameEn: 'Synthetic', presetId: 'synthetic-neutral', unitPriceMinor: 1450,
       style: { version: 1, type: 'PHOTO_FOCUS', monthCount: 12, maxImagesPerMonth: 4 },
-    });
+    };
+    const project = await projectFixture(db, owner.id, syntheticIds.revision, photoFocusBaseline);
     await db.query(
       `INSERT INTO lumical.calendar_months (id,project_id,month_number)
       SELECT gen_random_uuid(),$1,n FROM generate_series(1,12) n`,
@@ -360,7 +361,8 @@ await withDisposablePostgres(async ({ url }) => {
       const version = (await db.query('SELECT content_version FROM lumical.media_assets WHERE id=$1', [image])).rows[0].content_version;
       const metadata = {
         compiler: 'mind-ar@1.2.5/tfjs@4.22.0/cpu/sharp@0.35.5',
-        transform: 'primary-month-image/auto-orient/fit-1024/white-srgb/v1',
+        transform: 'primary-month-slot/auto-orient/center-cover-1024/white-srgb/v2',
+        layout: 'PHOTO_FOCUS', regionWidth: 256, regionHeight: 128,
         monthNumber: 1, sourceAssetId: image, sourceContentVersion: version,
         revealAssetId: image, revealContentVersion: version,
         sourceDigest: 'a'.repeat(64), pixelDigest: 'b'.repeat(64),
@@ -432,6 +434,8 @@ await withDisposablePostgres(async ({ url }) => {
       for (const change of [
         { compiler: 'untrusted' }, { sourceContentVersion: version + 1 },
         { revealContentVersion: version + 1 }, { pixelDigest: 'invalid' },
+        { layout: 'COLLAGE' }, { regionWidth: 128 },
+        { transform: 'primary-month-image/auto-orient/fit-1024/white-srgb/v1' },
       ]) {
         const badId = randomUUID();
         const badTarget = randomUUID();
@@ -661,6 +665,7 @@ await withDisposablePostgres(async ({ url }) => {
           db,
           owner.id,
           syntheticIds.revision,
+          photoFocusBaseline,
         );
         const asset = await mediaFixture(db, owner.id, 'READY', {
           contentType: 'image/png',

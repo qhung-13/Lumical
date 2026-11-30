@@ -2,6 +2,7 @@
 // The pinned image Controller runs genuine MindAR matching; Compiler is never instantiated.
 import { Controller } from './vendor/mindar-image.prod.js';
 const video = document.querySelector('video');
+const MAX_TARGET_BYTES = 8 * 1024 * 1024;
 let controller, stream, closed = false, started = false, found = false;
 const send = (type, extra = {}) => parent.postMessage({ scope: 'lumical-owner-ar', type, ...extra }, location.origin);
 function stop() {
@@ -37,7 +38,12 @@ addEventListener('pagehide', stop);
 addEventListener('message', async event => {
   if (event.source !== parent || event.origin !== location.origin || event.data?.scope !== 'lumical-owner-ar') return;
   if (event.data.type === 'stop') { stop(); return; }
-  if (event.data.type !== 'start' || started || closed || typeof event.data.url !== 'string' || !event.data.url.startsWith(`blob:${location.origin}/`)) return;
+  if (event.data.type !== 'start' || started || closed) return;
+  const { artifact } = event.data;
+  if (!(artifact instanceof ArrayBuffer) || artifact.byteLength === 0 || artifact.byteLength > MAX_TARGET_BYTES) {
+    fail(new Error('Invalid target size'));
+    return;
+  }
   document.documentElement.lang = event.data.locale === 'vi' ? 'vi' : 'en';
   video.setAttribute('aria-label', event.data.camera);
   started = true;
@@ -65,7 +71,7 @@ addEventListener('message', async event => {
     // worker failures otherwise leave its awaited matching promises pending forever.
     controller.worker.addEventListener('error', runtimeFailure);
     controller.worker.addEventListener('messageerror', runtimeFailure);
-    const result = await controller.addImageTargets(event.data.url);
+    const result = controller.addImageTargetsFromBuffer(artifact);
     if (closed) return;
     if (result.dimensions.length !== 1) throw new Error('Not a designated single target');
     await controller.dummyRun(video);

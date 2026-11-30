@@ -44,9 +44,8 @@ export interface ReadinessMedia {
   readonly deleted: boolean;
 }
 
-// These are trusted, server-established facts, never client input or a READY
-// database flag. P02/P04/P05 must supply reviewed verification/acknowledgement
-// adapters. The current persistence adapter always supplies null proof/reviews.
+// These facts come from server verification or a reviewed owner action.
+// The P05 UI acknowledgment does not populate either server review field.
 export interface PreviewReviewEvidence {
   readonly projectId: string;
   readonly ownerId: string;
@@ -77,6 +76,7 @@ export interface ReadinessAR {
   readonly status: 'NOT_CONFIGURED' | 'PREPARING' | 'READY' | 'UNAVAILABLE';
   readonly reveal: ReadinessMedia | null;
   readonly target: {
+    readonly artifactId: string;
     readonly projectId: string;
     readonly ownerId: string;
     readonly sourceRevision: number;
@@ -158,6 +158,37 @@ export function usable(
     limits.maxDurationSeconds !== null &&
     duration <= limits.maxDurationSeconds * 1000
   );
+}
+
+/** Binding shared by the owner reveal resolver and prepared-artifact verification.
+ * Delivery still rechecks access and the pinned object around storage I/O.
+ */
+export function ownerRevealBinding(
+  project: { id: string; ownerId: string; version: number },
+  config: Pick<ReadinessAR, 'monthNumber' | 'revealAssetId' | 'readableText' | 'sourceRevision'> & { revealContentVersion: number | null },
+  reveal: ReadinessMedia | null,
+): PreparationProof['fallback'] {
+  if (
+    config.sourceRevision !== project.version ||
+    !usable(reveal, project.ownerId) ||
+    reveal.id !== config.revealAssetId ||
+    reveal.contentVersion !== config.revealContentVersion
+  ) return null;
+  try {
+    const { monthNumber, revealAssetId, readableText } = config;
+    arWrite({ monthNumber, revealAssetId, readableText });
+  } catch (error) {
+    if (error instanceof ProjectError) return null;
+    throw error;
+  }
+  return {
+    projectId: project.id,
+    ownerId: project.ownerId,
+    projectVersion: project.version,
+    revealAssetId: reveal.id,
+    revealContentVersion: reveal.contentVersion,
+    readableText: config.readableText,
+  };
 }
 
 // BR-RDY-001, BR-MON-001/003, BR-PRJ-002/005: no photo/date/AR gate,

@@ -8,7 +8,7 @@ import { IdentityPolicy } from '../../identity/application/ports';
 import { accountCookie } from '../../identity/domain/identity';
 import { ProjectOwnerService, type ProjectBrowserContext } from '../application/project-owner';
 import { PROJECT_STATUSES, type ProjectView } from '../domain/project';
-import { ARCurrentResponseDto, ARConfigResponseDto, ARWriteDto, EventWriteDto, MonthPatchDto, SpecialDateResponseDto, SpecialDatesResponseDto } from './personalization-dto';
+import { ARCurrentResponseDto, ARConfigResponseDto, ARMappingConfirmationDto, ARWriteDto, EventWriteDto, MonthPatchDto, SpecialDateResponseDto, SpecialDatesResponseDto } from './personalization-dto';
 import { ARPreviewDataDto, ARPreviewResponseDto, MonthResponseDto, ProjectCreateDto, ProjectDataDto, ProjectDeleteDto, ProjectDetailDataDto, ProjectDetailResponseDto, ProjectListResponseDto, ProjectMonthsDataDto, ProjectMonthsResponseDto, ProjectPatchDto, ProjectPreviewDataDto, ProjectPreviewResponseDto, ProjectResponseDto, ErrorResponseDto } from './dto';
 
 // Local copies of the identity controller's transport decorators so Project
@@ -84,9 +84,18 @@ export class ProjectController {
   @ApiResponse({ status: 200, type: ProjectPreviewResponseDto, headers: etagHeader() })
   async preview(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
     const view = await this.service.preview(this.id(id), this.auth(req));
+    this.privateProjection(res, ProjectPreviewDataDto.from(view));
+  }
+
+  private privateProjection(res: Response, data: { projectVersion: number }) {
+    // Preparation and media state can change at the same Project revision.
+    // Write the JSON directly so Express does not use the revision as a validator.
+    const body = JSON.stringify({ data });
     res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('ETag', `"${view.projectVersion}"`);
-    res.status(200).json({ data: ProjectPreviewDataDto.from(view) });
+    res.setHeader('ETag', `"${data.projectVersion}"`);
+    res.setHeader('Content-Length', Buffer.byteLength(body));
+    res.vary('Cookie');
+    res.status(200).type('application/json').end(body);
   }
 
   private revision(res: Response, status: number, data: { projectVersion: number }) {
@@ -99,7 +108,7 @@ export class ProjectController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({ status: 200, type: ARCurrentResponseDto, headers: etagHeader() })
   async arConfig(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
-    this.revision(res, 200, await this.service.arConfig(this.id(id), this.auth(req)));
+    this.privateProjection(res, await this.service.arConfig(this.id(id), this.auth(req)));
   }
 
   @Get(':id/ar/preview') @ApiCookieAuth() @errors()
@@ -108,8 +117,7 @@ export class ProjectController {
   @ApiResponse({ status: 200, type: ARPreviewResponseDto, headers: etagHeader() })
   async arPreview(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
     const data = await this.service.arPreview(this.id(id), this.auth(req));
-    res.setHeader('Cache-Control', 'private, no-store');
-    this.revision(res, 200, ARPreviewDataDto.from(data, this.id(id)));
+    this.privateProjection(res, ARPreviewDataDto.from(data, this.id(id)));
   }
 
   private arQuery(raw: Request['query'], required = true) {
@@ -130,9 +138,7 @@ export class ProjectController {
   async arReveal(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
     const query = this.arQuery(req.query);
     const view = await this.service.arReveal(this.id(id), query.version!, query.targetId, this.auth(req));
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.vary('Cookie');
-    this.revision(res, 200, ARPreviewDataDto.from(view, this.id(id)));
+    this.privateProjection(res, ARPreviewDataDto.from(view, this.id(id)));
   }
 
   @Get(':id/ar/reveal/content') @ApiCookieAuth() @errors()
@@ -189,6 +195,17 @@ export class ProjectController {
   private removed(res: Response, projectVersion: number) {
     res.setHeader('ETag', `"${projectVersion}"`);
     res.status(204).end();
+  }
+
+  @Put(':id/ar/mapping-confirmation') @origin() @csrf() @preconditions() @ApiCookieAuth() @errors()
+  @ApiOperation({ operationId: 'confirmProjectARMapping', summary: 'Explicitly confirm the verified owner mapping for one current Project revision.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ type: ARMappingConfirmationDto })
+  @ApiResponse({ status: 204, headers: etagHeader() })
+  async confirmARMapping(@Param('id') id: string, @Body() body: unknown, @Req() req: Request, @Res() res: Response) {
+    const revision = await this.service.confirmARMapping(this.id(id), body, req.get('If-Match'), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    this.removed(res, revision);
   }
 
   @Put(':id/months/:number') @origin() @csrf() @preconditions() @ApiCookieAuth() @errors()

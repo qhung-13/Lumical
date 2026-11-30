@@ -1,3 +1,5 @@
+> **Planning revision 2026-11-23:** [ROADMAP](ROADMAP.md) và [I08–I20 plan](../planning/README.md) hiện theo latest agreed academic scope: Independent Finalization → Sharing → genuine AR; Commerce/I17 P1, P2 optional. I00–I07 giữ nguyên. Phần R04 bên dưới được bảo toàn như technical baseline history; paid-Order wording không là P0 planning prerequisite mới. [Reconciliation register](../planning/REPLANNING_I08_I20.md#g-technical-integration-risks) nêu exact contracts cần coordinated follow-up trước affected implementation. Product direction đã confirmed; technical design review còn mở. Không code/schema/migration execution trong planning task.
+
 # LumiCal — Authority Documentation
 
 This folder is the standalone implementation baseline for a **new LumiCal university project**: personalized twelve-month memory calendars, explicit recipient AR/fallback, international sandbox ordering and simulated Admin fulfillment. It contains the complete authority documentation needed by the implementation team.

@@ -1,18 +1,10 @@
-# I20 — Final Documentation / Presentation
+# I20 — Documentation, Demo & Presentation
 
-## Summary
-
-Hand off reproducible new project and university explanation.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M5 — Release & Academic Delivery
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-Required academic delivery supporting the accepted P0/P1 project.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,88 +12,72 @@ MEMBER_4
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-LEAD, MEMBER_2, MEMBER_3. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+LEAD, MEMBER_2, MEMBER_3. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Academic handoff giải thích bài toán/điểm khác biệt, cá nhân hóa 12 tháng, Preview/Finalized Version, controlled sharing và genuine AR cùng privacy/fallback.
+
+## Explicit Exclusions
+
+Không claim printing/logistics/shipping, provider/device/CI results chưa có; không sửa academic DOCX inputs.
 
 ## Dependencies
 
-- Hard dependencies: [I19](I19-final-e2e-security-demo-hardening.md)
-- Soft/helpful dependencies: None beyond the hard gates.
-- Blocked by: [I19](I19-final-e2e-security-demo-hardening.md) until their acceptance artifacts are available.
-- Blocks: No later mandatory item; this item closes its stated acceptance.
-- Can run in parallel with: Technical/product/device documentation drafts may be prepared alongside accepted slices under DEV_WORKFLOW; final [I20](I20-final-documentation-presentation.md) reconciliation and handoff wait for [I19](I19-final-e2e-security-demo-hardening.md) acceptance.
+- Hard dependencies / acceptance admission: [I19](I19-final-e2e-security-demo-hardening.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-The authoritative dependency row is **I19** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+## Expected API and DB Impact
 
-## Authority References
+Sau implementation mới đồng bộ accepted architecture/ERD/OpenAPI/setup và evidence; task này chỉ kế hoạch tài liệu/demo.
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [PRODUCT_SCOPE](../docs/PRODUCT_SCOPE.md)
-- [ARCHITECTURE](../docs/ARCHITECTURE.md)
-- [DATABASE](../docs/DATABASE.md)
-- [API_CONTRACT](../docs/API_CONTRACT.md)
-- [DEV_WORKFLOW](../docs/DEV_WORKFLOW.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
+## Task Disposition and Traceability
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I20-final-documentation-presentation.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-## Goal
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I20-P01 | MODIFY | P0 | LEAD | Core handoff MODIFY; Commerce-specific walkthrough/evidence DEFER P1. |
+| I20-P02 | MODIFY | P0 | MEMBER_2 | Core handoff MODIFY; Commerce-specific walkthrough/evidence DEFER P1. |
+| I20-P03 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I20-P04 | MODIFY | P0 | MEMBER_4 | Core handoff MODIFY; Commerce-specific walkthrough/evidence DEFER P1. |
+| I20-P05 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-Hand off reproducible new project and university explanation. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Setup/operations guide.
-- architecture/ERD/OpenAPI current.
-- safe demo instructions/evidence and presentation.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Deploying real commerce or rewriting rules to excuse defects.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Describe the actual new repository and approved university demonstration, not an invented report rubric. Current setup/architecture/ERD/OpenAPI and safe limitations must match acceptance evidence; no deployment or authority rewrite to excuse defects.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i20-p01"></a>
 
 ### I20-P01 — Technical architecture, database and API handoff
 
-- Owner: LEAD
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19](I19-final-e2e-security-demo-hardening.md) Inherited item hard gates: [I19](I19-final-e2e-security-demo-hardening.md)
-- Can run in parallel with: [I20-P02](I20-final-documentation-presentation.md#i20-p02); [I20-P03](I20-final-documentation-presentation.md#i20-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: LEAD. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own the final technical explanation and contract alignment.
+**Objective, scope và implementation deliverables:** Accepted boundaries/ERD/OpenAPI/migration/retention/security rationale; independent snapshot vs P1 Order documented.
 
-**Scope:** Current architecture/ERD/OpenAPI, module boundaries, transaction/security/commerce rationale and dependency/migration guidance.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Future technical handoff/diagrams and reviewed generated contracts. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** This pack edits no docs. Any future authority correction needs its owner/process approval and cannot change rules to match a defect.
+**Testing requirements:** Documentation/API/schema cross-check and link validation after implementation.
 
 **Acceptance criteria:**
 
-- [ ] Diagrams/contracts describe accepted implementation.
-- [ ] Core invariant/evidence rationale is understandable.
-- [ ] Authority drift is raised explicitly rather than papered over.
+- [ ] Technical contracts match accepted implementation after coordinated review.
+- [ ] Setup/operations/rollback preserve versions/pins and existing migration history.
+- [ ] Source hashes/revisions and known limits traceable; academic inputs unchanged.
 
-**Tests required:** Document link/example/contract checks and I19 evidence cross-reference.
+**Explicit exclusions:** Không claim printing/logistics/shipping, provider/device/CI results chưa có; không sửa academic DOCX inputs.
 
-**Out of scope:** New architecture or fabricated academic requirements.
+**Integration risks / review focus:** Academic design bị mô tả là schema migrated; recording thành live scan; current docs R04 chưa được reconcile; WBS chưa đủ capacity evidence. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Accuracy of technical claims.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -109,63 +85,59 @@ Describe the actual new repository and approved university demonstration, not an
 
 ### I20-P02 — Product walkthrough and academic explanation support
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19](I19-final-e2e-security-demo-hardening.md) Inherited item hard gates: [I19](I19-final-e2e-security-demo-hardening.md)
-- Can run in parallel with: [I20-P01](I20-final-documentation-presentation.md#i20-p01); [I20-P03](I20-final-documentation-presentation.md#i20-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Explain how the approved product journey works.
+**Objective, scope và implementation deliverables:** Problem/differentiation, twelve-month creation/Studio/Preview/Finalize/Versions/sharing; Checkout presentation P1.
 
-**Scope:** Creator/Studio/preview/account/checkout walkthrough, scope traceability and contribution to the university explanation.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Product walkthrough and academic presentation support artifacts. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No invented page count, grading rubric, deadlines or institutional deliverables; refer to confirmed course scope.
+**Testing requirements:** Walkthrough review against SRS tables 3–6 and WBS crosswalk.
 
 **Acceptance criteria:**
 
-- [ ] Twelve-Month and personal-date behavior is clear.
-- [ ] Project versus immutable Order is explained.
-- [ ] P0/P1/P2/OUT and limitations remain honest.
+- [ ] Explains memory-calendar/AR distinction with concrete demo.
+- [ ] Shows draft vs immutable V1/V2 and explicit sharing.
+- [ ] FR/UC/WBS traceability matches revised Core/P1 classifications.
 
-**Tests required:** Walkthrough replay against accepted browser/demo evidence and link checks.
+**Explicit exclusions:** Không claim printing/logistics/shipping, provider/device/CI results chưa có; không sửa academic DOCX inputs.
 
-**Out of scope:** New features or fabricated research/user-demand claims.
+**Integration risks / review focus:** Academic design bị mô tả là schema migrated; recording thành live scan; current docs R04 chưa được reconcile; WBS chưa đủ capacity evidence. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Product meaning and scope accuracy.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i20-p03"></a>
 
-### I20-P03 — Media, AR and recipient evidence/limitations handoff
+### I20-P03 — Media, AR and Recipient evidence and limitations handoff
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I19](I19-final-e2e-security-demo-hardening.md) Inherited item hard gates: [I19](I19-final-e2e-security-demo-hardening.md)
-- Can run in parallel with: [I20-P01](I20-final-documentation-presentation.md#i20-p01); [I20-P02](I20-final-documentation-presentation.md#i20-p02) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Transfer the real provider/device constraints to the next member.
+**Objective, scope và implementation deliverables:** Actual source/artifact/version/recognition/device matrix, private media, fallback và redacted evidence.
 
-**Scope:** Accepted target preparation/scan/device matrix, private media/sharing behavior, fallback and safe evidence redaction.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** AR/media/recipient setup notes and current accepted provider decision references. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No SDK selection by documentation; disclose tested device/network/license limits and downloaded-pixel revocation limit.
+**Testing requirements:** Evidence audit + independent human reproduction records, không invented device/provider success.
 
 **Acceptance criteria:**
 
-- [ ] Another member can prepare/recognize the accepted target.
-- [ ] Access/fallback/retention limitations are clear.
-- [ ] No private credential/content leaks into report/screenshots.
+- [ ] Actual calendar image/region scan resolves matching finalized version.
+- [ ] Denied/unsupported/wrong target/privacy/revocation cases documented.
+- [ ] PASS/FAIL/NOT TESTED and independent reproducer identity reflect actual evidence.
 
-**Tests required:** Repeat device/provider instructions against I19 evidence and sensitive-artifact review.
+**Explicit exclusions:** Không claim printing/logistics/shipping, provider/device/CI results chưa có; không sửa academic DOCX inputs.
 
-**Out of scope:** Production AR support promise or participant content publication.
+**Integration risks / review focus:** Academic design bị mô tả là schema migrated; recording thành live scan; current docs R04 chưa được reconcile; WBS chưa đủ capacity evidence. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Repeatability and privacy-safe evidence.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -173,31 +145,29 @@ Describe the actual new repository and approved university demonstration, not an
 
 ### I20-P04 — Safe demo instructions and presentation preparation
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I20-P01](I20-final-documentation-presentation.md#i20-p01); [I20-P02](I20-final-documentation-presentation.md#i20-p02); [I20-P03](I20-final-documentation-presentation.md#i20-p03) Inherited item hard gates: [I19](I19-final-e2e-security-demo-hardening.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I20-P01, I20-P02, I20-P03. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Coordinate a coherent academic presentation using accepted work.
+**Objective, scope và implementation deliverables:** 7-part academic narrative; synthetic actors/target; one-date example/zero-date test; safe fallback và labelled outage backup.
 
-**Scope:** Synthetic actors/target, ordered official scenario, clear sandbox/simulated wording, labeled outage backup and known limitations.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Final demo instructions and team presentation/rehearsal artifacts. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No real shipment or live-money claim; backup recording clearly states earlier verified run. P1 deferral requires recorded approval.
+**Testing requirements:** Team rehearsal và privacy/source provenance review.
 
 **Acceptance criteria:**
 
-- [ ] Each presenter knows their feature and backup path.
-- [ ] Official scenario includes required Special Date/genuine reveal/verified payment.
-- [ ] Limitations and optional deferrals are visible.
+- [ ] Demo includes problem, difference, personalization, Preview/version, controlled sharing, genuine AR, security/fallback.
+- [ ] No actual printing/workshop/logistics/shipment claim.
+- [ ] No secret/participant data leak; recording never passed off as live scan.
 
-**Tests required:** Team rehearsal using safe recorded/provider/device evidence and required live local steps.
+**Explicit exclusions:** Không claim printing/logistics/shipping, provider/device/CI results chưa có; không sửa academic DOCX inputs.
 
-**Out of scope:** Unverified live claims or invented institutional requirements.
+**Integration risks / review focus:** Academic design bị mô tả là schema migrated; recording thành live scan; current docs R04 chưa được reconcile; WBS chưa đủ capacity evidence. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Honest reproducible presentation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -205,53 +175,56 @@ Describe the actual new repository and approved university demonstration, not an
 
 ### I20-P05 — Independent reproduction and final handoff review
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I20-P01](I20-final-documentation-presentation.md#i20-p01); [I20-P02](I20-final-documentation-presentation.md#i20-p02); [I20-P03](I20-final-documentation-presentation.md#i20-p03); [I20-P04](I20-final-documentation-presentation.md#i20-p04) Inherited item hard gates: [I19](I19-final-e2e-security-demo-hardening.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I20-P04. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Prove the final documentation works for a new member.
+**Objective, scope và implementation deliverables:** Clean setup/Core journey, actual tool versions/links, reviewer checklist và knowledge transfer.
 
-**Scope:** Clean setup and required journey reproduction, current links/tool versions, reviewer demo checklist and knowledge transfer.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Final handoff checklist and setup/document fixes only. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** LEAD final review; a member other than the instruction author performs reproduction. No release/deploy is authorized by this plan.
+**Testing requirements:** Clean reproduction + local references/checklist review; no commit/CI/deploy claim từ planning.
 
 **Acceptance criteria:**
 
-- [ ] New member reproduces setup and accepted journey.
-- [ ] Authorities/contracts/evidence align or approved clarification is recorded.
-- [ ] All four members can explain owned boundaries and limitations.
+- [ ] Another member reproduces accepted Core from recorded commit.
+- [ ] Final evidence/current docs/WBS applicability reviewed; unknown capacity not claimed feasible.
+- [ ] Final handoff has actual reviewer/date and known limitations, no pending gate labelled DONE.
 
-**Tests required:** Clean-repo setup/runtime/quality reproduction plus document links and I19 gate cross-check.
+**Explicit exclusions:** Không claim printing/logistics/shipping, provider/device/CI results chưa có; không sửa academic DOCX inputs.
 
-**Out of scope:** Production launch, automatic publish or unreviewed authority modification.
+**Integration risks / review focus:** Academic design bị mô tả là schema migrated; recording thành live scan; current docs R04 chưa được reconcile; WBS chưa đủ capacity evidence. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Team-ready academic handoff.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 technical description, P02 product walkthrough and P03 provider/device limits may be drafted independently after [I19](I19-final-e2e-security-demo-hardening.md). P04 composes presentation/demo instructions from their evidence. P05 independent reproduction and LEAD checklist closes handoff.
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+## Testing Requirements
 
-## Ixx Acceptance Criteria
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Relevant component/API/E2E/static/visual checks, manual keyboard/screen-reader/actual zoom và actual device evidence nơi applicable. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-- [ ] New member reproduces required journey from clean repo; authorities match implementation; reviewer signs demo checklist.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+## Acceptance Criteria
 
-## Demo Evidence
+- [ ] Demo có đủ 7 nội dung trong objective: problem, differentiation, twelve-month personalization, Preview/version, sharing, genuine calendar-image recognition, privacy/fallback.
+- [ ] Trace FR-01–26/NFR-01–14/UC-01–13 tới accepted implementation/evidence và WBS; P1/P2/limitations tách rõ.
+- [ ] Người khác reproduce clean setup và Core journey theo recorded commit/toolchain; review checklist có người/ngày thật.
+- [ ] Giữ original DOCX/WBS history; current technical contracts khớp implementation hoặc named unresolved blockers được ghi; không gọi thiếu acceptance là DONE.
 
-A member follows setup and demo instructions from a clean repository, reproduces the mandatory journey and explains boundaries/limitations using current diagrams/contracts and safe evidence.
+## Integration Risks
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+Academic design bị mô tả là schema migrated; recording thành live scan; current docs R04 chưa được reconcile; WBS chưa đủ capacity evidence. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-## Risks / Watch-outs
+## Integration and Merge Order
 
-Final implementation may expose authority drift; coordinate explicit reviewed authority-owner changes through DEV_WORKFLOW, never silently edit a frozen source. External-service/device limits and required P1 deferrals must be honestly visible in handoff.
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

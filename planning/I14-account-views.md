@@ -1,18 +1,10 @@
 # I14 — Account Views
 
-## Summary
-
-Integrated own Project/Order/payment/fulfillment history and returning workflows.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M4 — Product Completion
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0 Core / P1 Commerce. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,88 +12,72 @@ MEMBER_2
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-MEMBER_4, MEMBER_3, LEAD. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+MEMBER_4, MEMBER_3, LEAD. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+My Projects, lifecycle actions, owner Finalized Versions và active/revoked grant management; commercial history giữ P1 riêng.
+
+## Explicit Exclusions
+
+P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
 ## Dependencies
 
-- Hard dependencies: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md)
-- Soft/helpful dependencies: None beyond the hard gates.
-- Blocked by: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md) until their acceptance artifacts are available.
-- Blocks: [I15](I15-vi-en-theme-hardening.md), [I17](I17-p1-recovery-notifications.md), [I19](I19-final-e2e-security-demo-hardening.md) (direct roadmap consumers).
-- Can run in parallel with: [I12](I12-ar-signature-experience.md) after respective gates. Presentation can use reviewed DTO fixtures after fixed Orders per ROADMAP §5; complete acceptance requires [I13](I13-admin-orders-demo-fulfillment.md)'s real fulfillment outcomes.
+- Hard dependencies / acceptance admission: [I05](I05-calendar-project-twelve-months.md); [I09-R2](I09-R2-independent-finalization.md); [I11](I11-recipient-sharing-and-fallback.md); [I02](I02-identity-and-sessions.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-The authoritative dependency row is **I05, I09, I10, I13** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+## Expected API and DB Impact
 
-## Authority References
+Own Project list/deletion eligibility adaptation; new version list/detail và grant metadata consumers. P1 Order/payment routes giữ trong deferred tasks.
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [PRODUCT_SCOPE](../docs/PRODUCT_SCOPE.md)
-- [BUSINESS_RULES](../docs/BUSINESS_RULES.md)
-- [API_CONTRACT](../docs/API_CONTRACT.md)
-- [FRONTEND_STANDARDS](../docs/FRONTEND_STANDARDS.md)
-- [DESIGN_SYSTEM](../docs/DESIGN_SYSTEM.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
+## Task Disposition and Traceability
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I14-account-views.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-## Goal
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I14-P01 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I14-P02 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I14-P03 | DEFER | P1 | MEMBER_4 | Commerce nguyên identity; original acceptance giữ trong history. |
+| I14-P04 | DEFER | P1 | MEMBER_2 | Commerce nguyên identity; original acceptance giữ trong history. |
+| I14-P05 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-Integrated own Project/Order/payment/fulfillment history and returning workflows. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Owner lists/details.
-- empty/error states.
-- same-intent retry/reorder navigation.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Revenue dashboard/social feeds.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Owner-scoped Project/Order lists, captured history, separate Payment/Fulfillment and safe retry/reorder navigation. Working/Archived continuity, no historical Project mutation, private query clearing on logout/account change.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i14-p01"></a>
 
 ### I14-P01 — Account navigation and actor-scoped queries
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md) Inherited item hard gates: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Compose returning-user navigation from module contracts.
+**Objective, scope và implementation deliverables:** Safe principal bootstrap, own Project/version/grant query scopes; commercial queries retained P1.
 
-**Scope:** Safe principal bootstrap, own Project/Order queries, paging/filtering and session-scoped cache keys.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend Account composition and feature public APIs. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No backend Account mega-service that duplicates module rules; read business data only through reviewed HTTP.
+**Testing requirements:** API/Query cache isolation và contract fixtures.
 
 **Acceptance criteria:**
 
-- [ ] Account navigation shows appropriate own tasks.
-- [ ] Queries are actor-scoped and typed.
-- [ ] Logout/account change clears private caches.
+- [ ] Owner scope trước filter/paging; cross-owner safe 404.
+- [ ] Latest draft tách historical version IDs và grant state.
+- [ ] Logout/actor switch/disable clear private cache; no localStorage private state.
 
-**Tests required:** Component query/navigation/logout tests and API projection checks.
+**Explicit exclusions:** P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
-**Out of scope:** Revenue dashboard or generalized profile management.
+**Integration risks / review focus:** Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Ownership and cache isolation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -109,31 +85,29 @@ Owner-scoped Project/Order lists, captured history, separate Payment/Fulfillment
 
 ### I14-P02 — Own Project list and lifecycle continuity
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I14-P01](I14-account-views.md#i14-p01) Inherited item hard gates: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md)
-- Can run in parallel with: [I14-P03](I14-account-views.md#i14-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I14-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Make saved work easy to find and resume.
+**Objective, scope và implementation deliverables:** Working/Archived list, loading/empty/error và I05 lifecycle actions với new retained-history eligibility.
 
-**Scope:** Working/Archived list, empty/loading/error states and existing I05 lifecycle actions.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Account Project presentation composing CalendarProjects. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Do not implement a second lifecycle policy/editor; source remains editable after ordering when Working.
+**Testing requirements:** Owner UI + project-delete-vs-finalize API/DB race và I05 regression.
 
 **Acceptance criteria:**
 
-- [ ] Only own Projects appear.
-- [ ] Reopen/archive/restore follows authoritative state.
-- [ ] Never-ordered delete remains confirmed/eligible.
+- [ ] Open/archive/restore giữ version references và existing grant semantics.
+- [ ] Delete precheck/confirmation dựa both Order và retained version history; server recheck atomic.
+- [ ] No historic content lost; policy DG-02 settled trước delete adaptation.
 
-**Tests required:** Component list/lifecycle/retry tests and returning-user browser flow.
+**Explicit exclusions:** P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
-**Out of scope:** Transfer ownership or ProjectPaid/Ordered state.
+**Integration risks / review focus:** Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Composition without duplicated rules.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -141,31 +115,29 @@ Owner-scoped Project/Order lists, captured history, separate Payment/Fulfillment
 
 ### I14-P03 — Order/payment/demo progress operational view
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I14-P01](I14-account-views.md#i14-p01) Inherited item hard gates: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md)
-- Can run in parallel with: [I14-P02](I14-account-views.md#i14-p02) once each task's prerequisites are accepted.
+- Disposition: **DEFER**. Priority: **P1**. Status: **DEFERRED**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own a real account-facing order status implementation.
+**Objective, scope và implementation deliverables:** Own commercial history/detail, fixed Order snapshot, attempt và Fulfillment status. Giữ nguyên original task trong P1 history.
 
-**Scope:** Own Order list/detail, fixed snapshot display, attempt history and separate verified payment/demo Fulfillment.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Account Orders presentation composing Orders/Payments. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No Admin permissions or recipient share credential in generic read DTO; avoid live Project fields for history.
+**Testing requirements:** Original Commerce acceptance được giữ ở archived I14-P03, sẽ thực hiện cùng P1.
 
 **Acceptance criteria:**
 
-- [ ] Earlier Order content remains fixed after source edits.
-- [ ] Payment and Fulfillment are distinct.
-- [ ] Pending/unavailable status is shown honestly.
+- [ ] Owner-only historical Order/payment display.
+- [ ] Verified payment tách simulated Fulfillment.
+- [ ] Unpaid/error/loading states trung thực khi P1 được thực hiện.
 
-**Tests required:** T05/T08/T25 component and browser own-history/status tests.
+**Explicit exclusions:** P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
-**Out of scope:** Charts, refunds or actual shipment tracking.
+**Integration risks / review focus:** Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Immutable display and truthful status.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. P1 không block Core acceptance.
 
 ---
 
@@ -173,31 +145,29 @@ Owner-scoped Project/Order lists, captured history, separate Payment/Fulfillment
 
 ### I14-P04 — Resume payment and deliberate reorder navigation
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I14-P02](I14-account-views.md#i14-p02); [I14-P03](I14-account-views.md#i14-p03) Inherited item hard gates: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **DEFER**. Priority: **P1**. Status: **DEFERRED**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Support returning intent without accidental duplicate commerce.
+**Objective, scope và implementation deliverables:** Same-Order payment resume/retry và deliberate reorder sau explicit confirmation. Không đổi task này thành Finalize.
 
-**Scope:** Resume existing unpaid Order/eligible retry and explicit new confirmed reorder after slot release.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Account/Orders/Payments navigation and confirmation composition. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Use I09/I10 authoritative canRetry/current revision and original intent; re-preview current Project before later Order.
+**Testing requirements:** Original I14-P04 Commerce component/API acceptance giữ P1.
 
 **Acceptance criteria:**
 
-- [ ] Failed attempt retries the same Order.
-- [ ] Open unpaid version resumes unchanged quantity/contact.
-- [ ] New reorder is explicit and captures current reviewed version.
+- [ ] Resume cùng unpaid Order intent.
+- [ ] Changed/new reorder cần deliberate confirmation và đúng slot eligibility.
+- [ ] Failed/cancelled/uncertain result không giả success.
 
-**Tests required:** Component intent/navigation tests and T06/T08 browser integration.
+**Explicit exclusions:** P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
-**Out of scope:** Silent changed checkout request or paid cancellation.
+**Integration risks / review focus:** Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Intent identity and safe continuation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. P1 không block Core acceptance.
 
 ---
 
@@ -205,53 +175,84 @@ Owner-scoped Project/Order lists, captured history, separate Payment/Fulfillment
 
 ### I14-P05 — Returning workflow and privacy acceptance
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I14-P01](I14-account-views.md#i14-p01); [I14-P02](I14-account-views.md#i14-p02); [I14-P03](I14-account-views.md#i14-p03); [I14-P04](I14-account-views.md#i14-p04) Inherited item hard gates: [I05](I05-calendar-project-twelve-months.md); [I09](I09-order-snapshot-and-checkout.md); [I10](I10-paypal-sandbox-payment.md); [I13](I13-admin-orders-demo-fulfillment.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I14-P01, I14-P02, I14-R2-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Prove ownership/history after navigation and session changes.
+**Objective, scope và implementation deliverables:** Two-owner Project/version/grant continuity, historical content after edits và cache clearing; commerce regression deferred.
 
-**Scope:** Two-user list/detail isolation, logout/cache clearing, archive continuity and snapshot/retry/reorder regressions.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Account API/component/E2E acceptance evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Feature owners fix their slices; test actual HTTP and stored history, not presentation stubs alone.
+**Testing requirements:** Core browser/API two-actor/version scenarios, Commerce cases chạy riêng P1.
 
 **Acceptance criteria:**
 
-- [ ] Cross-owner identifiers disclose no data.
-- [ ] Logout leaves no private cached content.
-- [ ] Returning workflows preserve historical versions and one-intent semantics.
+- [ ] Core return/edit/finalized-content/share flow không dùng Payment.
+- [ ] V1/V2 details và active/revoked controls không leak cross-owner content.
+- [ ] Archived/restore/delete feedback đúng; logout/private cache behavior pass.
 
-**Tests required:** T01/T05/T06/T08/T22/T24 plus T21 and static gates.
+**Explicit exclusions:** P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
-**Out of scope:** Recipient account dashboard or notification prerequisite.
+**Integration risks / review focus:** Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Returning-user isolation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 shared account query/navigation contract precedes P02 Project and P03 Order views, which can overlap. P04 retry/reorder connects accepted [I09](I09-order-snapshot-and-checkout.md)/[I10](I10-paypal-sandbox-payment.md) outcomes; P05 proves actor isolation and returning workflows.
+<a id="i14-r2-p01"></a>
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+### I14-R2-P01 — Owner Finalized Versions and Share management
 
-## Ixx Acceptance Criteria
+- Disposition: **NEW**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I14-P01, CR-S04, CR-S05, I11-P04. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-- [ ] Own-only data, immutable snapshot display, logout cache clearing, working/archived continuity.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+**Objective, scope và implementation deliverables:** NEW task: list/detail immutable V1/V2, owner retained-content access, select version và active/revoked grant controls; phối hợp I11-P04, không tái sử dụng I14-P03/P04.
 
-## Demo Evidence
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-Return to saved Projects, archive/restore, inspect a fixed earlier Order after source edits, review separate payment/demo progress and resume or deliberately reorder without duplication.
+**Testing requirements:** Owner two-version UI/API integration, unauthorized historical-media read và logout regression.
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+**Acceptance criteria:**
 
-## Risks / Watch-outs
+- [ ] Owner đọc đúng captured version không cần grant hoặc payment.
+- [ ] Source revision/latest draft khác history; tạo V2 không chuyển G1.
+- [ ] Revoke/rotate/archived/disabled feedback và cache isolation đúng reviewed contracts.
 
-An account card must not query the latest Project to display an earlier Order. Reorder must create explicit new intent only when the open-version slot is released, never treat timeout or failed payment as a new Order.
+**Explicit exclusions:** P0 không gồm Order/Payment/Fulfillment history, resume payment/reorder; không thay I14-P03/P04 bằng feature mới.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+**Integration risks / review focus:** Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
+
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
+
+## Testing Requirements
+
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Unit/domain, disposable PostgreSQL atomicity/concurrency/blank+upgrade, runtime API projection/preconditions và owner UI; I02/I05/I06 regression. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
+
+## Acceptance Criteria
+
+- [ ] Own-only Project/Version/Grant lists/details có paging/empty/error/retry; Working/Archived continuity đúng.
+- [ ] Chọn V1 hay V2 mở đúng captured content/source revision, owner access không cần share hay payment.
+- [ ] Archive/restore/delete eligibility phản ánh retained versions; active/revoked grants có explicit rotate/revoke feedback và version identity.
+- [ ] Logout/actor change/disable xóa private cache; Core suite chạy khi Commerce chưa configure.
+- [ ] I14-P03/P04 giữ backlog P1; P0 acceptance không phụ thuộc chúng.
+
+## Integration Risks
+
+Latest draft hiển thị như historical version; private cache giữa actors; deletion eligibility chỉ xét Order; commerce status trở thành Core gate. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
+
+## Integration and Merge Order
+
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
+
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

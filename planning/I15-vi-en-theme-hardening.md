@@ -1,18 +1,10 @@
-# I15 — VI/EN / Theme Hardening
+# I15 — VI/EN and Theme Hardening
 
-## Summary
-
-Complete vocabulary and visual integration across required flows.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M4 — Product Completion
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,86 +12,72 @@ MEMBER_4
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-MEMBER_2, MEMBER_3, LEAD. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+MEMBER_2, MEMBER_3, LEAD. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Hoàn thiện VI/EN, Light/Dark cho toàn bộ revised Core, bao gồm Finalize, Sharing, Recipient AR và Admin Templates/Account Status.
+
+## Explicit Exclusions
+
+Commerce copy/pages không mandatory Core; UGC auto-translation; redesign tokens.
 
 ## Dependencies
 
-- Hard dependencies: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md)
-- Soft/helpful dependencies: [I00](I00-repository-project-foundation.md) (already transitive shell/token foundation)
-- Blocked by: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md) until their acceptance artifacts are available.
-- Blocks: [I16](I16-accessibility-responsive-hardening.md), [I19](I19-final-e2e-security-demo-hardening.md) (direct roadmap consumers).
-- Can run in parallel with: Language/theme checks accompany earlier approved slices per ROADMAP §5; full [I15](I15-vi-en-theme-hardening.md) acceptance waits for all real integrated P0 flows.
+- Hard dependencies / acceptance admission: [I12](I12-ar-signature-experience.md); [I14](I14-account-views.md); [I02](I02-identity-and-sessions.md); [I04](I04-template-catalog-and-admin-templates.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-The authoritative dependency row is **I12, I13, I14; foundation from I00** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+## Expected API and DB Impact
 
-## Authority References
+Dictionary/messageKey và semantic theme coverage; không đổi DB/business/authorization; Commerce dictionaries đi cùng P1.
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [PRODUCT_SCOPE](../docs/PRODUCT_SCOPE.md)
-- [BUSINESS_RULES](../docs/BUSINESS_RULES.md)
-- [DESIGN_SYSTEM](../docs/DESIGN_SYSTEM.md)
-- [FRONTEND_STANDARDS](../docs/FRONTEND_STANDARDS.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
+## Task Disposition and Traceability
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I15-vi-en-theme-hardening.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-## Goal
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I15-P01 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I15-P02 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I15-P03 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I15-P04 | MODIFY | P0 | MEMBER_4 | MODIFY P0 Admin Templates/Account Status; DEFER Commerce portion P1. |
+| I15-P05 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-Complete vocabulary and visual integration across required flows. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Full system/admin/payment/AR dictionaries.
-- semantic theme checks.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- UGC auto-translation, redesign of approved tokens.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-C23/C24 and BR-I18N-001/002: VI/EN product-managed vocabulary across public/Studio/account/Admin/payment/AR, approved semantic themes with OS default/explicit preference. Language never changes money/state/access; UGC is unchanged.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i15-p01"></a>
 
 ### I15-P01 — Vocabulary and semantic theme coverage audit
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Identify concrete gaps across actual P0 flows.
+**Objective, scope và implementation deliverables:** Inventory revised Core states/errors, dictionaries, semantic tokens và preferences; Commerce inventory tách P1.
 
-**Scope:** Dictionary/error/status inventory, approved semantic-role usage, font/glyph and preference behavior checks.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend i18n/design-system and integrated feature audit. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No token redesign or hardcoded language branching; review VI first and equivalent EN meaning.
+**Testing requirements:** Dictionary inventory + rendered UI state audit.
 
 **Acceptance criteria:**
 
-- [ ] All P0 managed copy has an accountable mapping.
-- [ ] Theme overrides do not bypass approved roles.
-- [ ] Gaps have explicit feature owners and acceptance cases.
+- [ ] Đủ Guest/Owner/Recipient/Admin P0 coverage matrix.
+- [ ] Finalization/share vocabulary không còn paid entitlement requirement.
+- [ ] Fonts/glyphs/long labels và theme semantic roles có recorded findings.
 
-**Tests required:** Dictionary/key coverage and rendered theme/glyph/state checks.
+**Explicit exclusions:** Commerce copy/pages không mandatory Core; UGC auto-translation; redesign tokens.
 
-**Out of scope:** Translation of UGC or new visual design.
+**Integration risks / review focus:** Long Vietnamese label clipping; copied payment wording ở Finalize; language/theme làm mất selected version hoặc draft. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Authority fidelity and missing-state inventory.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -107,31 +85,29 @@ C23/C24 and BR-I18N-001/002: VI/EN product-managed vocabulary across public/Stud
 
 ### I15-P02 — Public, Studio and account language/theme completion
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I15-P01](I15-vi-en-theme-hardening.md#i15-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md)
-- Can run in parallel with: [I15-P03](I15-vi-en-theme-hardening.md#i15-p03); [I15-P04](I15-vi-en-theme-hardening.md#i15-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I15-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Correct presentation in the product/returning experience.
+**Objective, scope và implementation deliverables:** Catalog/create/Studio/Preview/Finalize/Versions/grants/account states hai locale/theme.
 
-**Scope:** Catalog, creation, Studio, preview and account forms/errors/empty/loading/disabled states in both modes/languages.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Templates/CalendarProjects/Account frontend features. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Preserve authored captions/events and fixed USD values; consume one token registry.
+**Testing requirements:** Component preference/state tests và rendered locale/theme review.
 
 **Acceptance criteria:**
 
-- [ ] Long labels/glyphs render without clipping.
-- [ ] Meaning/state does not vary by locale.
-- [ ] Every product form uses approved semantic roles.
+- [ ] All Core labels/errors/loading/retry/empty states localized.
+- [ ] Selected version/draft/civil date/UGC không đổi khi switch.
+- [ ] 320px text expansion không cắt controls.
 
-**Tests required:** Component locale/theme/state tests and visual reflow/zoom review.
+**Explicit exclusions:** Commerce copy/pages không mandatory Core; UGC auto-translation; redesign tokens.
 
-**Out of scope:** New product content capability or translated personal memories.
+**Integration risks / review focus:** Long Vietnamese label clipping; copied payment wording ở Finalize; language/theme làm mất selected version hoặc draft. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Product consistency and original authorship.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -139,63 +115,59 @@ C23/C24 and BR-I18N-001/002: VI/EN product-managed vocabulary across public/Stud
 
 ### I15-P03 — AR, media and recipient copy/theme completion
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I15-P01](I15-vi-en-theme-hardening.md#i15-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md)
-- Can run in parallel with: [I15-P02](I15-vi-en-theme-hardening.md#i15-p02); [I15-P04](I15-vi-en-theme-hardening.md#i15-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I15-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Make signature/privacy states understandable across preferences.
+**Objective, scope và implementation deliverables:** Media upload, share/invalid/revoked states, camera instructions/denial/retry/reveal/fallback.
 
-**Scope:** Upload, camera instructions/denial/error/retry, reveal/fallback and revoke/invalid-access copy and overlays.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Media/AR/Recipient frontend features. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Readable transcripts remain authored; camera/media controls and focus use actual dark/light contrast.
+**Testing requirements:** Device UI/state review và component translated error cases.
 
 **Acceptance criteria:**
 
-- [ ] All camera/access/error states have clear VI/EN copy.
-- [ ] Overlay controls stay legible in both themes.
-- [ ] Fallback semantics and permissions are unchanged.
+- [ ] All Recipient AR/fallback states có VI/EN rõ.
+- [ ] Overlay/focus/controls đọc được ở cả theme.
+- [ ] No misleading recognized/ready claim khi camera/runtime fail.
 
-**Tests required:** Component camera/access-state tests, visual contrast and device preference checks.
+**Explicit exclusions:** Commerce copy/pages không mandatory Core; UGC auto-translation; redesign tokens.
 
-**Out of scope:** New AR effects or automatic transcription/translation service.
+**Integration risks / review focus:** Long Vietnamese label clipping; copied payment wording ở Finalize; language/theme làm mất selected version hoặc draft. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Privacy-safe wording and overlay contrast.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i15-p04"></a>
 
-### I15-P04 — Admin, checkout and payment presentation completion
+### I15-P04 — Admin and Commerce presentation coverage
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I15-P01](I15-vi-en-theme-hardening.md#i15-p01) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md)
-- Can run in parallel with: [I15-P02](I15-vi-en-theme-hardening.md#i15-p02); [I15-P03](I15-vi-en-theme-hardening.md#i15-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I15-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Complete operational and commerce vocabulary safely.
+**Objective, scope và implementation deliverables:** P0 Admin Templates và Account Status copy/theme; original Checkout/Payment/Fulfillment portion DEFER P1 trong cùng task lineage.
 
-**Scope:** Admin tables/forms, reason/inspection states, checkout/payment/cancellation/retry and simulated/no-real-money disclosures.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Admin/Orders/Payments frontend compositions. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Do not translate canonical API values or raw provider errors verbatim; monetary value remains USD.
+**Testing requirements:** Retained Admin UI regression; Commerce tests chỉ khi P1 mở lại.
 
 **Acceptance criteria:**
 
-- [ ] Financial status meanings are identical in VI/EN.
-- [ ] Sandbox/no-shipment disclosure appears throughout.
-- [ ] Operational status/control contrast and density follow approved roles.
+- [ ] P0 Admin reason/audit/status/forms/table states localized.
+- [ ] Account disable/restore labels không hứa resurrect revoked grants.
+- [ ] Commerce dictionaries/acceptance được ghi deferred, không block P0 portion.
 
-**Tests required:** T25 component/payment-state tests and both-theme Admin visual/zoom checks.
+**Explicit exclusions:** Commerce copy/pages không mandatory Core; UGC auto-translation; redesign tokens.
 
-**Out of scope:** FX, production claims or new reports.
+**Integration risks / review focus:** Long Vietnamese label clipping; copied payment wording ở Finalize; language/theme làm mất selected version hoặc draft. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Honest commerce and operator clarity.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -203,53 +175,56 @@ C23/C24 and BR-I18N-001/002: VI/EN product-managed vocabulary across public/Stud
 
 ### I15-P05 — Integrated preference and semantic regression acceptance
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I15-P02](I15-vi-en-theme-hardening.md#i15-p02); [I15-P03](I15-vi-en-theme-hardening.md#i15-p03); [I15-P04](I15-vi-en-theme-hardening.md#i15-p04) Inherited item hard gates: [I12](I12-ar-signature-experience.md); [I13](I13-admin-orders-demo-fulfillment.md); [I14](I14-account-views.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I15-P02, I15-P03, I15-P04. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Close bilingual/theme consistency across the real journey.
+**Objective, scope và implementation deliverables:** Complete Core cross-route locale/theme, OS first default và explicit preference consistency.
 
-**Scope:** Cross-route preference retention, OS first default, all states and unchanged prices/civil dates/access/UGC.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend integrated browser/visual acceptance evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Review snapshot differences against approved registry; no blanket baseline regeneration.
+**Testing requirements:** Integrated UI/visual/contrast + manual review; không mandatory Commerce pages.
 
 **Acceptance criteria:**
 
-- [ ] Preferences remain consistent across all required areas.
-- [ ] Amounts/status/date/permissions are stable on switching.
-- [ ] Reviewed glyph/contrast/expansion checks pass.
+- [ ] 2 locales × 2 themes trên Create→Finalize→Share→AR và retained Admin.
+- [ ] Không thay state/permissions/date/UGC do preference switch.
+- [ ] Contrast normal ≥4.5:1, large/non-text ≥3:1 và focus checked.
 
-**Tests required:** T21/T25 Playwright/component visual matrix and static gates.
+**Explicit exclusions:** Commerce copy/pages không mandatory Core; UGC auto-translation; redesign tokens.
 
-**Out of scope:** Certification or new design authority.
+**Integration risks / review focus:** Long Vietnamese label clipping; copied payment wording ở Finalize; language/theme làm mất selected version hoặc draft. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Global consistency beyond key coverage.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 vocabulary/theme audit precedes fixes. P02 product/account and P03 AR/recipient fixes can overlap with P04 Admin/commerce corrections. P05 verifies cross-route persistence and all integrated states before [I16](I16-accessibility-responsive-hardening.md).
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+## Testing Requirements
 
-## Ixx Acceptance Criteria
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Relevant component/API/E2E/static/visual checks, manual keyboard/screen-reader/actual zoom và actual device evidence nơi applicable. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-- [ ] Both languages/themes across core journey, no price/state changes on language switch.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+## Acceptance Criteria
 
-## Demo Evidence
+- [ ] Hai locale × hai theme qua Guest/Owner/Recipient và retained Admin P0 flows, đủ loading/error/empty/retry/revoked/camera states.
+- [ ] Preferences nhất quán; đổi locale/theme không đổi civil dates, permissions, captured version hoặc UGC.
+- [ ] Rendered contrast normal text ≥4.5:1, qualifying large text ≥3:1 và meaningful non-text/focus ≥3:1; paper preview exception rõ.
+- [ ] Commerce portions ghi P1; không chặn Core acceptance.
 
-Walk the core journey in VI/EN and light/dark, retain selected preferences across navigation, and show unchanged USD amounts, authored content and permission outcomes.
+## Integration Risks
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+Long Vietnamese label clipping; copied payment wording ở Finalize; language/theme làm mất selected version hoặc draft. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-## Risks / Watch-outs
+## Integration and Merge Order
 
-Long Vietnamese/English labels and real glyph/font files may clip at zoom. Dark media/overlay/status fills need actual rendered contrast, not global inverted styles. Provider raw errors require safe translated outcomes.
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

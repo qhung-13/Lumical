@@ -1,3 +1,40 @@
+# I13 — Deferred Admin Orders / Demo Fulfillment
+
+Revision 2026-11-23. Current priority: **P1**. Current item status: **DEFERRED**. Không implementation/completion claim. Scope deferral đã được Project Lead xác nhận; không cần xin lại approval để bỏ khỏi Core gate.
+
+## Current Scope and Dependency Applicability
+
+Primary Owner: **MEMBER_4**. Reviewer: **LEAD**, independent teammate cho LEAD-owned work. Supporting Members và per-task owners giữ nguyên như original body bên dưới.
+
+Objective/deliverables/exclusions/testing/acceptance/integration risks/DoD của original workstream vẫn giữ nguyên cho future P1 acceptance. Current DEFERRED status và priority ở banner/table này supersede TODO/P0/required-supporting hoặc câu xin scope deferral trong original body. Không xóa hoặc hạ technical acceptance.
+
+Hard dependencies khi re-admit: original I09 + I10 verified settlement. Soft dependencies: reviewed DTO fixtures và test preparation chỉ khi có capacity, không lấy Core capacity. Không có outgoing hard dependency từ workstream này vào I11/I12/I19/I20.
+
+Expected API/DB impact: Admin purpose-bound inspection, Fulfillment transitions/history/audit và operational REST. Không schema/migration change trong planning này. Existing Commerce tables/constraints vẫn bảo toàn.
+
+**Retained P0 Admin:** I02 Account Status và I04 Admin Templates không bị defer theo I13.
+
+## Task Disposition
+
+| Task | Disposition | Priority | Owner |
+| --- | --- | --- | --- |
+| I13-P01 | DEFER | P1 | MEMBER_4 |
+| I13-P02 | DEFER | P1 | MEMBER_4 |
+| I13-P03 | DEFER | P1 | MEMBER_3 |
+| I13-P04 | DEFER | P1 | MEMBER_4 |
+| I13-P05 | DEFER | P1 | MEMBER_4 |
+| I13-P06 | DEFER | P1 | MEMBER_2 |
+
+
+## Preserved Original Plan
+
+Nội dung dưới là retained backlog specification, không current scheduling authority. Exact pre-edit bytes có trong [R04 history](history/R04-before-I08-I20-replanning/I13-admin-orders-demo-fulfillment.md). Links trong body vẫn resolve ở original directory. Đọc original task Status như historical value; current statuses tất cả DEFERRED theo table trên.
+
+---
+
+<details>
+<summary>Original backlog scope, task bodies and acceptance</summary>
+
 # I13 — Admin Orders / Demo Fulfillment
 
 ## Summary
@@ -289,3 +326,5 @@ Use safe synthetic content and redacted evidence. Fake adapters accelerate deter
 Stale/duplicate fulfillment writes cannot skip states or close twice. An Admin role is not blanket media authority; every inspection media/target/range request must recheck the actor, grant and ordered reference.
 
 Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+
+</details>

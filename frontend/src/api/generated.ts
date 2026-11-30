@@ -253,6 +253,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one owner-authorized saved Project snapshot and public readiness. */
+        get: operations["getProjectPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{id}/ar/config": {
         parameters: {
             query?: never;
@@ -263,6 +280,91 @@ export interface paths {
         /** Read the current owner reveal configuration without granting preview readiness. */
         get: operations["getProjectARConfig"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/ar/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the owner-authorized target and reveal fallback preview. */
+        get: operations["getProjectARPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/ar/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve the saved owner reveal; targetId binds recognition, omitted selects camera-free fallback. */
+        get: operations["getProjectARReveal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/ar/reveal/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream the same pinned reveal with owner/project/version/target rechecks around private provider I/O. */
+        get: operations["getProjectARRevealContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/ar/targets/{targetId}/artifact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download one current owner-authorized prepared target. */
+        get: operations["getProjectARTarget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/ar/mapping-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Explicitly confirm the verified owner mapping for one current Project revision. */
+        put: operations["confirmProjectARMapping"];
         post?: never;
         delete?: never;
         options?: never;
@@ -703,6 +805,69 @@ export interface components {
         ProjectMonthsResponseDto: {
             data: components["schemas"]["ProjectMonthsDataDto"];
         };
+        ProjectPreviewImageDto: {
+            /** Format: uuid */
+            assetId: string;
+            altText: string;
+            /**
+             * @description Current approved crop is null (default crop).
+             * @enum {string|null}
+             */
+            crop: null;
+            /**
+             * @description Owner-authorized private media route; never a public delivery URL.
+             * @example /api/v1/media/{assetId}/content
+             */
+            contentPath: string;
+        };
+        ProjectPreviewMonthDto: {
+            monthNumber: number;
+            /** @description Persisted message, or null when this Month has none. */
+            caption: string | null;
+            images: components["schemas"]["ProjectPreviewImageDto"][];
+        };
+        ProjectPreviewSpecialDateDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date
+             * @description Gregorian civil date in the saved Project year.
+             */
+            date: string;
+            title: string;
+            note: string | null;
+        };
+        ProjectPreviewReadinessIssuesDto: {
+            /** @description Public, localized-by-client issue codes for preview structure. */
+            preview: ("PROJECT_STRUCTURE_INVALID" | "PROJECT_MONTHS_INVALID" | "AR_SETUP_REQUIRED" | "AR_SETUP_INVALID" | "AR_MEDIA_UNAVAILABLE" | "AR_PROCESSING" | "AR_PROCESSING_FAILED" | "AR_PREPARATION_REQUIRED" | "AR_CONTENT_INVALID" | "AR_OWNER_CONFIRMATION_REQUIRED" | "PROJECT_CONTENT_INVALID" | "PROJECT_ARCHIVED" | "CALENDAR_IMAGE_REQUIRED" | "AR_REQUIREMENTS_INCOMPLETE" | "PROJECT_REVIEW_REQUIRED")[];
+            /** @description Public AR setup issue codes. */
+            ar: ("PROJECT_STRUCTURE_INVALID" | "PROJECT_MONTHS_INVALID" | "AR_SETUP_REQUIRED" | "AR_SETUP_INVALID" | "AR_MEDIA_UNAVAILABLE" | "AR_PROCESSING" | "AR_PROCESSING_FAILED" | "AR_PREPARATION_REQUIRED" | "AR_CONTENT_INVALID" | "AR_OWNER_CONFIRMATION_REQUIRED" | "PROJECT_CONTENT_INVALID" | "PROJECT_ARCHIVED" | "CALENDAR_IMAGE_REQUIRED" | "AR_REQUIREMENTS_INCOMPLETE" | "PROJECT_REVIEW_REQUIRED")[];
+            /** @description Public content-preparation issues. Does not authorize checkout. */
+            order: ("PROJECT_STRUCTURE_INVALID" | "PROJECT_MONTHS_INVALID" | "AR_SETUP_REQUIRED" | "AR_SETUP_INVALID" | "AR_MEDIA_UNAVAILABLE" | "AR_PROCESSING" | "AR_PROCESSING_FAILED" | "AR_PREPARATION_REQUIRED" | "AR_CONTENT_INVALID" | "AR_OWNER_CONFIRMATION_REQUIRED" | "PROJECT_CONTENT_INVALID" | "PROJECT_ARCHIVED" | "CALENDAR_IMAGE_REQUIRED" | "AR_REQUIREMENTS_INCOMPLETE" | "PROJECT_REVIEW_REQUIRED")[];
+        };
+        ProjectPreviewReadinessDto: {
+            /** @description Whether the saved calendar structure can be previewed. */
+            previewReady: boolean;
+            /** @description Whether verified AR preparation is currently available. */
+            arReady: boolean;
+            /** @description Authoritative Finalization content eligibility for the saved revision, excluding owner review acknowledgement. This is not permission to create a Finalization version. */
+            finalizationContentReady: boolean;
+            /** @description Compatibility alias for content/finalization preparation only; never checkout permission. */
+            orderReady: boolean;
+            issues: components["schemas"]["ProjectPreviewReadinessIssuesDto"];
+        };
+        ProjectPreviewDataDto: {
+            /** @description One SERIALIZABLE persisted Project revision for all returned content and readiness. */
+            projectVersion: number;
+            project: components["schemas"]["ProjectDataDto"];
+            months: components["schemas"]["ProjectPreviewMonthDto"][];
+            /** @description Persisted civil Special Dates; may be empty. */
+            specialDates: components["schemas"]["ProjectPreviewSpecialDateDto"][];
+            readiness: components["schemas"]["ProjectPreviewReadinessDto"];
+        };
+        ProjectPreviewResponseDto: {
+            data: components["schemas"]["ProjectPreviewDataDto"];
+        };
         ARCurrentConfigDto: {
             monthNumber: number;
             /** Format: uuid */
@@ -718,6 +883,44 @@ export interface components {
         };
         ARCurrentResponseDto: {
             data: components["schemas"]["ARCurrentRevisionDto"];
+        };
+        ARPreviewTargetDto: {
+            /** Format: uuid */
+            artifactId: string;
+            /** Format: uuid */
+            targetId: string;
+            sourceRevision: number;
+            /** @enum {string} */
+            status: "PREPARING" | "READY" | "UNAVAILABLE";
+            /** @description Whether the owner may load the prepared target bytes. */
+            available: boolean;
+            contentPath: string;
+        };
+        ARPreviewRevealDto: {
+            /** Format: uuid */
+            assetId: string;
+            /** @enum {string} */
+            category: "IMAGE" | "VIDEO" | "AUDIO";
+            contentVersion: number;
+            /** @enum {string} */
+            status: "PENDING" | "READY" | "UNAVAILABLE";
+            contentPath: string | null;
+        };
+        ARPreviewDataDto: {
+            projectVersion: number;
+            config: components["schemas"]["ARCurrentConfigDto"] | null;
+            target: components["schemas"]["ARPreviewTargetDto"] | null;
+            reveal: components["schemas"]["ARPreviewRevealDto"] | null;
+        };
+        ARPreviewResponseDto: {
+            data: components["schemas"]["ARPreviewDataDto"];
+        };
+        ARMappingConfirmationDto: {
+            /** Format: uuid */
+            artifactId: string;
+            /** Format: uuid */
+            revealAssetId: string;
+            revealContentVersion: number;
         };
         MonthImageWriteDto: {
             /** Format: uuid */
@@ -2657,6 +2860,100 @@ export interface operations {
             };
         };
     };
+    getProjectPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPreviewResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     getProjectARConfig: {
         parameters: {
             query?: never;
@@ -2676,6 +2973,522 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ARCurrentResponseDto"];
                 };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getProjectARPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ARPreviewResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getProjectARReveal: {
+        parameters: {
+            query: {
+                targetId?: string;
+                projectVersion: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ARPreviewResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getProjectARRevealContent: {
+        parameters: {
+            query: {
+                targetId?: string;
+                projectVersion: number;
+            };
+            header?: {
+                Range?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Verified single byte range. */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Unsatisfiable single byte range. */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getProjectARTarget: {
+        parameters: {
+            query?: {
+                /** @description Optional pinned preview revision; otherwise resolves the current target. */
+                projectVersion?: number;
+            };
+            header?: {
+                Range?: string;
+            };
+            path: {
+                id: string;
+                targetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Verified single byte range. */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Unsatisfiable single byte range. */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    confirmProjectARMapping: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-CSRF-Token": string;
+                Origin: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ARMappingConfirmationDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: {
                 headers: {

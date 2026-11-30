@@ -2,12 +2,15 @@ import { HttpException, Inject, Injectable } from '@nestjs/common';
 import type { TransactionContext } from '../../../platform/database/application/transactions';
 import { createHash } from 'node:crypto';
 import { OwnerMediaRepository } from '../../media/application/owner-media';
-import { arWrite, assertAttachable, assertEventYear, eventWrite, monthNumber, monthPatch } from '../domain/personalization';
+import { arMappingConfirmation, arWrite, assertAttachable, assertEventYear, eventWrite, monthNumber, monthPatch } from '../domain/personalization';
 import { ActiveAccounts, Clock } from '../../identity/application/ports';
 import {
   type ActiveAccountPrincipal,
 } from '../../identity/domain/identity';
 import { CreateProject } from './create-project';
+import { ReadinessRepository } from './readiness-repository';
+import { projectReadiness, type ProjectReadiness } from '../domain/readiness';
+import { publicPreviewReadiness, type PublicPreviewReadiness } from '../domain/public-preview-readiness';
 import {
   ProjectError,
   applyProjectPatch,
@@ -35,6 +38,8 @@ import {
   type ProjectIntentResult,
   type ProjectMonthRecord,
   type ProjectRecord,
+  type SpecialDateRecord,
+  type ARPreviewRecord,
 } from './project-repository';
 
 // The authentication boundary's request shape. Identity owns cookies, CSRF and
@@ -60,6 +65,14 @@ export interface ProjectDetailView extends ProjectView {
   // so a curated control never has to guess what the baseline allows.
   readonly stylePresets: readonly CapturedStylePreset[];
   readonly deletionEligible: boolean;
+}
+
+export interface ProjectPreviewView {
+  readonly projectVersion: number;
+  readonly project: ProjectView;
+  readonly months: readonly ProjectMonthRecord[];
+  readonly specialDates: readonly SpecialDateRecord[];
+  readonly readiness: PublicPreviewReadiness;
 }
 
 // A race is worth restarting; a refusal from Identity, the domain or the
@@ -115,6 +128,7 @@ export class ProjectOwnerService {
     @Inject(ProjectRepository) private readonly repository: ProjectRepository,
     @Inject(CreateProject) private readonly creation: CreateProject,
     @Inject(OwnerMediaRepository) private readonly media: OwnerMediaRepository,
+    @Inject(ReadinessRepository) private readonly readinessRepository: ReadinessRepository,
   ) {}
 
   // Authentication, CSRF and Origin are re-checked on every attempt because a
@@ -134,6 +148,37 @@ export class ProjectOwnerService {
         if (attempt >= 3 || !restartable(error)) throw error;
       }
     }
+  }
+
+  // Internal policy query. Wire consumers use `preview`, which applies only
+  // the explicitly mapped public issue vocabulary.
+  async readiness(id: string, browser: ProjectBrowserContext) {
+    return this.run(browser, false, async (actor, context) => {
+      const project = await this.repository.find(actor.id, id, context);
+      if (!project) throw new ProjectError('NOT_FOUND');
+      assertProjectOwner(actor, project);
+      return projectReadiness(await this.readinessRepository.read(project, context));
+    });
+  }
+
+  async preview(id: string, browser: ProjectBrowserContext): Promise<ProjectPreviewView> {
+    return this.run(browser, false, async (actor, context) => {
+      const project = await this.repository.find(actor.id, id, context);
+      if (!project) throw new ProjectError('NOT_FOUND');
+      assertProjectOwner(actor, project);
+      // Every read shares Identity's SERIALIZABLE transaction. A single root
+      // revision therefore covers project metadata, child content and readiness.
+      const months = await this.repository.months(actor.id, id, context);
+      const specialDates = await this.repository.specialDates(project, context);
+      const policy: ProjectReadiness = projectReadiness(await this.readinessRepository.read(project, context));
+      return {
+        projectVersion: project.version,
+        project: projectView(project),
+        months,
+        specialDates,
+        readiness: publicPreviewReadiness(policy),
+      };
+    });
   }
 
   async list(
@@ -305,6 +350,50 @@ export class ProjectOwnerService {
     });
   }
 
+  async arPreview(id: string, browser: ProjectBrowserContext): Promise<ARPreviewRecord> {
+    return this.run(browser, false, async (actor, context) => {
+      const project = await this.repository.find(actor.id, id, context);
+      if (!project) throw new ProjectError('NOT_FOUND');
+      assertProjectOwner(actor, project);
+      return this.repository.arPreview(project, context);
+    });
+  }
+
+  async arReveal(id: string, version: number, targetId: string | undefined, browser: ProjectBrowserContext): Promise<ARPreviewRecord> {
+    return this.run(browser, false, async (actor, context) => {
+      const project = await this.repository.find(actor.id, id, context);
+      if (!project) throw new ProjectError('NOT_FOUND');
+      assertProjectOwner(actor, project);
+      if (!Number.isSafeInteger(version) || version < 1) throw new ProjectError('VALIDATION_FAILED');
+      assertProjectVersion(project, version);
+      const preview = await this.repository.arPreview(project, context);
+      if (!preview.config || preview.reveal?.status !== 'READY' || !preview.reveal.contentPath ||
+          (targetId !== undefined && (preview.config.status !== 'READY' ||
+            preview.target?.status !== 'READY' || preview.target.sourceRevision !== project.version ||
+            !preview.target.bytes?.byteLength || preview.target.targetId !== targetId)))
+        throw new ProjectError('NOT_FOUND');
+      if (targetId === undefined) return preview;
+      return { ...preview, reveal: { ...preview.reveal,
+        contentPath: preview.reveal.contentPath + `&targetId=${targetId}` } };
+    });
+  }
+
+  async arTarget(id: string, targetId: string, browser: ProjectBrowserContext, version?: number): Promise<Uint8Array> {
+    return this.run(browser, false, async (actor, context) => {
+      const project = await this.repository.find(actor.id, id, context);
+      if (!project) throw new ProjectError('NOT_FOUND');
+      assertProjectOwner(actor, project);
+      if (version !== undefined) assertProjectVersion(project, version);
+      const preview = await this.repository.arPreview(project, context);
+      const target = preview.target;
+      if (preview.config?.status !== 'READY' || preview.reveal?.status !== 'READY' ||
+          !preview.reveal.contentPath || !target || target.status !== 'READY' ||
+          target.sourceRevision !== project.version || target.targetId !== targetId || !target.bytes?.byteLength)
+        throw new ProjectError('NOT_FOUND');
+      return target.bytes;
+    });
+  }
+
   async createSpecialDate(
     id: string, input: unknown, etag: string | undefined, key: string | undefined, browser: ProjectBrowserContext,
   ) {
@@ -336,6 +425,13 @@ export class ProjectOwnerService {
     return this.edit(id, etag, browser, async (project, context) => {
       await this.repository.deleteSpecialDate(project, eventId, context);
       return this.repository.advanceVersion(project, this.clock.now(), context);
+    });
+  }
+
+  async confirmARMapping(id: string, input: unknown, etag: string | undefined, browser: ProjectBrowserContext) {
+    return this.edit(id, etag, browser, async (project, context) => {
+      await this.repository.confirmARMapping(project, arMappingConfirmation(input), this.clock.now(), context);
+      return project.version;
     });
   }
 

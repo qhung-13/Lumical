@@ -1,9 +1,12 @@
+import { ReadinessRepository } from '../application/readiness-repository';
+import { ownerRevealBinding } from '../domain/readiness';
+import type { ARPreviewRecord } from '../application/project-repository';
 import { Inject, Injectable } from '@nestjs/common';
 import type { TransactionContext } from '../../../platform/database/application/transactions';
 import { Transactions } from '../../../platform/database/application/transactions';
 import { Prisma } from '../../../platform/database/infrastructure/generated/client';
 import { PrismaTransactions } from '../../../platform/database/infrastructure/prisma-transactions';
-import type { ARWrite, EventWrite, MonthPatch } from '../domain/personalization';
+import type { ARMappingConfirmation, ARWrite, EventWrite, MonthPatch } from '../domain/personalization';
 import { ProjectError } from '../domain/project';
 import type { ProjectOrderHistory, ProjectStatus } from '../domain/project';
 import type {
@@ -15,6 +18,7 @@ import type {
   ProjectRecord,
 } from '../application/project-repository';
 import { ConcurrentProjectIntent, ProjectRepository } from '../application/project-repository';
+import { arMappingFingerprint } from './ar-mapping-fingerprint';
 
 interface ProjectRow {
   id: string;
@@ -51,6 +55,7 @@ function toRecord(row: ProjectRow): ProjectRecord {
 export class PrismaProjectRepository extends ProjectRepository {
   constructor(
     @Inject(Transactions) private readonly transactions: PrismaTransactions,
+    @Inject(ReadinessRepository) private readonly readiness: ReadinessRepository,
   ) {
     super();
   }
@@ -268,7 +273,9 @@ export class PrismaProjectRepository extends ProjectRepository {
     if (!month) throw new ProjectError('NOT_FOUND');
 
     const projectVersion = await this.advanceVersion(project, now, context);
-    const data = { ...input, sourceRevision: projectVersion, preparationStatus: 'PREPARING' as const, targetArtifactId: null };
+    const reveal = await client.mediaAsset.findFirstOrThrow({ where: { id: input.revealAssetId, ownerId }, select: { contentVersion: true } });
+    const data = { ...input, revealContentVersion: reveal.contentVersion, sourceRevision: projectVersion, preparationStatus: 'PREPARING' as const, targetArtifactId: null,
+      mappingConfirmationDigest: null, mappingConfirmedAt: null };
     const config = await client.projectARExperience.upsert({
       where: { projectId_ownerId: { projectId, ownerId } },
       create: { ...data, projectId, ownerId }, update: data, select: { id: true },
@@ -288,16 +295,65 @@ export class PrismaProjectRepository extends ProjectRepository {
   async arConfig(project: ProjectRecord, context: TransactionContext) {
     const row = await this.client(context).projectARExperience.findUnique({
       where: { projectId_ownerId: { projectId: project.id, ownerId: project.ownerId } },
-      select: { monthNumber: true, revealAssetId: true, readableText: true, preparationStatus: true },
+      select: { monthNumber: true, revealAssetId: true, readableText: true, preparationStatus: true, sourceRevision: true },
     });
     return row ? { monthNumber: row.monthNumber, revealAssetId: row.revealAssetId,
-      readableText: row.readableText, status: row.preparationStatus } : null;
+      readableText: row.readableText, status: row.sourceRevision === project.version ? row.preparationStatus : 'UNAVAILABLE' } : null;
+  }
+
+  async arPreview(project: ProjectRecord, context: TransactionContext): Promise<ARPreviewRecord> {
+    const client = this.client(context);
+    // Reuse the readiness verifier, including compiler provenance, source and
+    // reveal versions, cleanup intent and the complete artifact digest.
+    const snapshot = await this.readiness.read(project, context);
+    const ar = snapshot.ar;
+    if (!ar) return { projectVersion: project.version, config: null, target: null, reveal: null };
+    const row = await client.projectARExperience.findUniqueOrThrow({
+      where: { projectId_ownerId: { projectId: project.id, ownerId: project.ownerId } },
+      select: { revealContentVersion: true, artifact: { select: { id: true, artifactBytes: true } } },
+    });
+    const bound = ownerRevealBinding(project, { ...ar, revealContentVersion: row.revealContentVersion }, ar.reveal);
+    const verified = bound && ar.status === 'READY' && ar.target?.status === 'READY' &&
+      ar.target.projectId === project.id && ar.target.ownerId === project.ownerId &&
+      ar.target.sourceRevision === project.version && !!ar.target.proof;
+    return {
+      projectVersion: project.version,
+      config: { monthNumber: ar.monthNumber, revealAssetId: ar.revealAssetId,
+        readableText: ar.readableText, status: ar.sourceRevision === project.version ? ar.status : 'UNAVAILABLE' },
+      target: ar.target && row.artifact ? {
+        artifactId: row.artifact.id, targetId: ar.target.targetId,
+        sourceRevision: ar.target.sourceRevision,
+        status: verified ? 'READY' : 'UNAVAILABLE',
+        bytes: verified ? row.artifact.artifactBytes : null,
+        contentType: 'application/octet-stream',
+      } : null,
+      reveal: ar.reveal ? { assetId: ar.reveal.id, category: ar.reveal.category,
+        contentVersion: ar.reveal.contentVersion, status: bound ? 'READY' : 'UNAVAILABLE',
+        contentPath: bound ? `/api/v1/projects/${project.id}/ar/reveal/content?projectVersion=${project.version}` : null } : null,
+    };
+  }
+
+  async confirmARMapping(project: ProjectRecord, pins: ARMappingConfirmation, now: Date, context: TransactionContext) {
+    // The application holds the same root lock used by Project edits and worker publication.
+    const { ar } = await this.readiness.read(project, context);
+    const target = ar?.target;
+    const proof = target?.proof;
+    if (!target || !proof || target.artifactId !== pins.artifactId ||
+        proof.revealAssetId !== pins.revealAssetId || proof.revealContentVersion !== pins.revealContentVersion)
+      throw new ProjectError('NOT_FOUND');
+    const digest = arMappingFingerprint(target.artifactId, target.targetId, proof);
+    if (!digest) throw new ProjectError('NOT_FOUND');
+    if (ar?.mappingReview) return;
+    await this.client(context).projectARExperience.update({
+      where: { projectId_ownerId: { projectId: project.id, ownerId: project.ownerId } },
+      data: { mappingConfirmationDigest: digest, mappingConfirmedAt: now },
+    });
   }
 
   private async cancelARPreparation(client: Prisma.TransactionClient, projectId: string, now?: Date) {
     await client.jobRecord.updateMany({
       where: { kind: 'AR_PREPARE', objectId: projectId, condition: 'PENDING' },
-      data: { condition: 'CANCELLED', ...(now && { updatedAt: now }) },
+      data: { condition: 'CANCELLED', claimedBy: null, leaseUntil: null, ...(now && { updatedAt: now }) },
     });
   }
 

@@ -2832,6 +2832,140 @@
         ]
       }
     },
+    "/api/v1/projects/{id}/preview": {
+      "get": {
+        "operationId": "getProjectPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPreviewResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Read one owner-authorized saved Project snapshot and public readiness.",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
     "/api/v1/projects/{id}/ar/config": {
       "get": {
         "operationId": "getProjectARConfig",
@@ -2961,6 +3095,774 @@
           }
         ],
         "summary": "Read the current owner reveal configuration without granting preview readiness.",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/ar/preview": {
+      "get": {
+        "operationId": "getProjectARPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARPreviewResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Read the owner-authorized target and reveal fallback preview.",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/ar/reveal": {
+      "get": {
+        "operationId": "getProjectARReveal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectVersion",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARPreviewResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Resolve the saved owner reveal; targetId binds recognition, omitted selects camera-free fallback.",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/ar/reveal/content": {
+      "get": {
+        "operationId": "getProjectARRevealContent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectVersion",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          },
+          "206": {
+            "description": "Verified single byte range."
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Unsatisfiable single byte range."
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Stream the same pinned reveal with owner/project/version/target rechecks around private provider I/O.",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/ar/targets/{targetId}/artifact": {
+      "get": {
+        "operationId": "getProjectARTarget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectVersion",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Optional pinned preview revision; otherwise resolves the current target."
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          },
+          "206": {
+            "description": "Verified single byte range."
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Unsatisfiable single byte range."
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Download one current owner-authorized prepared target.",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/ar/mapping-confirmation": {
+      "put": {
+        "operationId": "confirmProjectARMapping",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ARMappingConfirmationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Explicitly confirm the verified owner mapping for one current Project revision.",
         "tags": [
           "projects"
         ]
@@ -6607,6 +7509,257 @@
           "data"
         ]
       },
+      "ProjectPreviewImageDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "altText": {
+            "type": "string"
+          },
+          "crop": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ],
+            "description": "Current approved crop is null (default crop)."
+          },
+          "contentPath": {
+            "type": "string",
+            "example": "/api/v1/media/{assetId}/content",
+            "description": "Owner-authorized private media route; never a public delivery URL."
+          }
+        },
+        "required": [
+          "assetId",
+          "altText",
+          "crop",
+          "contentPath"
+        ]
+      },
+      "ProjectPreviewMonthDto": {
+        "type": "object",
+        "properties": {
+          "monthNumber": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "Persisted message, or null when this Month has none."
+          },
+          "images": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPreviewImageDto"
+            }
+          }
+        },
+        "required": [
+          "monthNumber",
+          "caption",
+          "images"
+        ]
+      },
+      "ProjectPreviewSpecialDateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Gregorian civil date in the saved Project year."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "note"
+        ]
+      },
+      "ProjectPreviewReadinessIssuesDto": {
+        "type": "object",
+        "properties": {
+          "preview": {
+            "type": "array",
+            "description": "Public, localized-by-client issue codes for preview structure.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PROJECT_STRUCTURE_INVALID",
+                "PROJECT_MONTHS_INVALID",
+                "AR_SETUP_REQUIRED",
+                "AR_SETUP_INVALID",
+                "AR_MEDIA_UNAVAILABLE",
+                "AR_PROCESSING",
+                "AR_PROCESSING_FAILED",
+                "AR_PREPARATION_REQUIRED",
+                "AR_CONTENT_INVALID",
+                "AR_OWNER_CONFIRMATION_REQUIRED",
+                "PROJECT_CONTENT_INVALID",
+                "PROJECT_ARCHIVED",
+                "CALENDAR_IMAGE_REQUIRED",
+                "AR_REQUIREMENTS_INCOMPLETE",
+                "PROJECT_REVIEW_REQUIRED"
+              ]
+            }
+          },
+          "ar": {
+            "type": "array",
+            "description": "Public AR setup issue codes.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PROJECT_STRUCTURE_INVALID",
+                "PROJECT_MONTHS_INVALID",
+                "AR_SETUP_REQUIRED",
+                "AR_SETUP_INVALID",
+                "AR_MEDIA_UNAVAILABLE",
+                "AR_PROCESSING",
+                "AR_PROCESSING_FAILED",
+                "AR_PREPARATION_REQUIRED",
+                "AR_CONTENT_INVALID",
+                "AR_OWNER_CONFIRMATION_REQUIRED",
+                "PROJECT_CONTENT_INVALID",
+                "PROJECT_ARCHIVED",
+                "CALENDAR_IMAGE_REQUIRED",
+                "AR_REQUIREMENTS_INCOMPLETE",
+                "PROJECT_REVIEW_REQUIRED"
+              ]
+            }
+          },
+          "order": {
+            "type": "array",
+            "description": "Public content-preparation issues. Does not authorize checkout.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PROJECT_STRUCTURE_INVALID",
+                "PROJECT_MONTHS_INVALID",
+                "AR_SETUP_REQUIRED",
+                "AR_SETUP_INVALID",
+                "AR_MEDIA_UNAVAILABLE",
+                "AR_PROCESSING",
+                "AR_PROCESSING_FAILED",
+                "AR_PREPARATION_REQUIRED",
+                "AR_CONTENT_INVALID",
+                "AR_OWNER_CONFIRMATION_REQUIRED",
+                "PROJECT_CONTENT_INVALID",
+                "PROJECT_ARCHIVED",
+                "CALENDAR_IMAGE_REQUIRED",
+                "AR_REQUIREMENTS_INCOMPLETE",
+                "PROJECT_REVIEW_REQUIRED"
+              ]
+            }
+          }
+        },
+        "required": [
+          "preview",
+          "ar",
+          "order"
+        ]
+      },
+      "ProjectPreviewReadinessDto": {
+        "type": "object",
+        "properties": {
+          "previewReady": {
+            "type": "boolean",
+            "description": "Whether the saved calendar structure can be previewed."
+          },
+          "arReady": {
+            "type": "boolean",
+            "description": "Whether verified AR preparation is currently available."
+          },
+          "finalizationContentReady": {
+            "type": "boolean",
+            "description": "Authoritative Finalization content eligibility for the saved revision, excluding owner review acknowledgement. This is not permission to create a Finalization version."
+          },
+          "orderReady": {
+            "type": "boolean",
+            "description": "Compatibility alias for content/finalization preparation only; never checkout permission."
+          },
+          "issues": {
+            "$ref": "#/components/schemas/ProjectPreviewReadinessIssuesDto"
+          }
+        },
+        "required": [
+          "previewReady",
+          "arReady",
+          "finalizationContentReady",
+          "orderReady",
+          "issues"
+        ]
+      },
+      "ProjectPreviewDataDto": {
+        "type": "object",
+        "properties": {
+          "projectVersion": {
+            "type": "number",
+            "minimum": 1,
+            "description": "One SERIALIZABLE persisted Project revision for all returned content and readiness."
+          },
+          "project": {
+            "$ref": "#/components/schemas/ProjectDataDto"
+          },
+          "months": {
+            "minItems": 12,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPreviewMonthDto"
+            }
+          },
+          "specialDates": {
+            "description": "Persisted civil Special Dates; may be empty.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPreviewSpecialDateDto"
+            }
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/ProjectPreviewReadinessDto"
+          }
+        },
+        "required": [
+          "projectVersion",
+          "project",
+          "months",
+          "specialDates",
+          "readiness"
+        ]
+      },
+      "ProjectPreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProjectPreviewDataDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "ARCurrentConfigDto": {
         "type": "object",
         "properties": {
@@ -6671,6 +7824,158 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "ARPreviewTargetDto": {
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceRevision": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PREPARING",
+              "READY",
+              "UNAVAILABLE"
+            ]
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether the owner may load the prepared target bytes."
+          },
+          "contentPath": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifactId",
+          "targetId",
+          "sourceRevision",
+          "status",
+          "available",
+          "contentPath"
+        ]
+      },
+      "ARPreviewRevealDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "IMAGE",
+              "VIDEO",
+              "AUDIO"
+            ]
+          },
+          "contentVersion": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "READY",
+              "UNAVAILABLE"
+            ]
+          },
+          "contentPath": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "assetId",
+          "category",
+          "contentVersion",
+          "status",
+          "contentPath"
+        ]
+      },
+      "ARPreviewDataDto": {
+        "type": "object",
+        "properties": {
+          "projectVersion": {
+            "type": "number"
+          },
+          "config": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ARCurrentConfigDto"
+              }
+            ]
+          },
+          "target": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ARPreviewTargetDto"
+              }
+            ]
+          },
+          "reveal": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ARPreviewRevealDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "projectVersion",
+          "config",
+          "target",
+          "reveal"
+        ]
+      },
+      "ARPreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ARPreviewDataDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ARMappingConfirmationDto": {
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revealAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revealContentVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "artifactId",
+          "revealAssetId",
+          "revealContentVersion"
         ]
       },
       "MonthImageWriteDto": {

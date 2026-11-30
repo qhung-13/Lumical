@@ -5,6 +5,14 @@ allowBuilds:
   '@scarf/scarf': false
   '@parcel/watcher': true
   '@prisma/engines': true
+  # core-js postinstall only prints a funding message; no generated runtime artifacts.
+  core-js: false
   esbuild: true
   prisma: true
   unrs-resolver: true
+overrides:
+  # The server adapter uses only the image compiler with Sharp and the TF.js CPU backend.
+  mind-ar@1.2.5>canvas: '-'
+  mind-ar@1.2.5>@mediapipe/tasks-vision: '-'
+  mind-ar@1.2.5>@vitejs/plugin-basic-ssl: '-'
+  mind-ar@1.2.5>three: '-'

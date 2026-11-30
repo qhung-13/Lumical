@@ -1,5 +1,5 @@
 import type { TransactionContext } from '../../../platform/database/application/transactions';
-import type { ARWrite, EventWrite, MonthPatch } from '../domain/personalization';
+import type { ARMappingConfirmation, ARWrite, EventWrite, MonthPatch } from '../domain/personalization';
 import type {
   ProjectFacts,
   ProjectOrderHistory,
@@ -35,6 +35,26 @@ export interface SpecialDateRecord extends EventWrite {
 
 export interface ARConfigRecord extends ARWrite {
   readonly status: 'NOT_CONFIGURED' | 'PREPARING' | 'READY' | 'UNAVAILABLE';
+}
+
+export interface ARPreviewRecord {
+  readonly projectVersion: number;
+  readonly config: ARConfigRecord | null;
+  readonly target: {
+    readonly artifactId: string;
+    readonly targetId: string;
+    readonly sourceRevision: number;
+    readonly status: 'PREPARING' | 'READY' | 'UNAVAILABLE';
+    readonly bytes: Uint8Array | null;
+    readonly contentType: string;
+  } | null;
+  readonly reveal: {
+    readonly assetId: string;
+    readonly category: 'IMAGE' | 'VIDEO' | 'AUDIO';
+    readonly contentVersion: number;
+    readonly status: 'PENDING' | 'READY' | 'UNAVAILABLE';
+    readonly contentPath: string | null;
+  } | null;
 }
 
 export interface ProjectIntent {
@@ -123,6 +143,12 @@ export abstract class ProjectRepository {
   ): Promise<ProjectIntentResult>;
 
   abstract arConfig(project: ProjectRecord, context: TransactionContext): Promise<ARConfigRecord | null>;
+
+  abstract arPreview(project: ProjectRecord, context: TransactionContext): Promise<ARPreviewRecord>;
+
+  abstract confirmARMapping(
+    project: ProjectRecord, pins: ARMappingConfirmation, now: Date, context: TransactionContext,
+  ): Promise<void>;
 
   abstract deleteAR(project: ProjectRecord, now: Date, context: TransactionContext): Promise<boolean>;
 

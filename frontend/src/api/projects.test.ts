@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { projectApi, projectDetailOptions, projectKeys, projectListOptions, projectSpecialDatesOptions, ProjectApiError, type Project } from './projects';
+import { projectApi, projectDetailOptions, projectKeys, projectListOptions, projectPreviewOptions, projectSpecialDatesOptions, ProjectApiError, type ARPreview, type Project, type ProjectPreview } from './projects';
 
 const project: Project = { id: '11111111-1111-4111-8111-111111111111', title: 'For Mom', year: 2026, recipientName: 'Mom',
   status: 'WORKING', version: 1, stylePresetId: 'classic', baseline: { name: { vi: 'Mẫu', en: 'Design' }, layout: { version: 1, type: 'PHOTO_FOCUS', monthCount: 12, maxImagesPerMonth: 4 } },
@@ -12,11 +12,84 @@ const capturedPresets = [
 ];
 const detail: Project & { deletionEligible: boolean; stylePresets: typeof capturedPresets } =
   { ...project, stylePresets: capturedPresets, deletionEligible: true };
+const preview: ProjectPreview = { projectVersion: 1, project: { ...project, year: 2028 }, months: Array.from({ length: 12 }, (_, index) => ({
+  monthNumber: index + 1, caption: null, images: [],
+})), specialDates: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', date: '2028-02-29', title: 'Birthday', note: null }],
+readiness: { previewReady: true, arReady: false, finalizationContentReady: false, orderReady: false, issues: {
+  preview: [], ar: ['AR_SETUP_REQUIRED'], order: ['CALENDAR_IMAGE_REQUIRED', 'AR_REQUIREMENTS_INCOMPLETE', 'PROJECT_REVIEW_REQUIRED'],
+} } };
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const keys: string[] = [];
 afterEach(() => { keys.length = 0; });
 
 describe('Project HTTP API and private query contract', () => {
+  const targetId = '22222222-2222-4222-8222-222222222222';
+  const targetPath = `/api/v1/projects/${project.id}/ar/targets/${targetId}/artifact?projectVersion=3`;
+  const revealPath = `/api/v1/projects/${project.id}/ar/reveal/content?projectVersion=3`;
+  const arPreview: ARPreview = { projectVersion: 3,
+    config: { monthNumber: 1, revealAssetId: project.id, readableText: 'Saved message', status: 'READY' },
+    target: { artifactId: project.id, targetId, sourceRevision: 3, status: 'READY', available: true, contentPath: targetPath },
+    reveal: { assetId: project.id, category: 'IMAGE', contentVersion: 1, status: 'READY', contentPath: revealPath } };
+  it('reads version-scoped owner reveal descriptors with and without recognized target identity', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => response({ data: arPreview }));
+    const api = projectApi({ csrf: () => undefined, fetcher });
+    const signal = new AbortController().signal;
+    expect(await api.arPreview(project.id, signal)).toEqual(arPreview);
+    expect(await api.arReveal(project.id, 3, undefined, signal)).toEqual(arPreview);
+    expect(await api.arReveal(project.id, 3, targetId, signal)).toEqual(arPreview);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      `/api/v1/projects/${project.id}/ar/preview`, `/api/v1/projects/${project.id}/ar/reveal?projectVersion=3`,
+      `/api/v1/projects/${project.id}/ar/reveal?projectVersion=3&targetId=${targetId}`,
+    ]);
+    for (const [, init] of fetcher.mock.calls) expect(init).toMatchObject({ method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+  });
+  it.each([
+    { projectVersion: 0 }, { config: { ...arPreview.config, status: 'UNKNOWN' } },
+    { target: { ...arPreview.target, sourceRevision: 0 } }, { target: { ...arPreview.target, sourceRevision: 1.5 } },
+    { reveal: { ...arPreview.reveal, contentVersion: 0 } }, { reveal: { ...arPreview.reveal, category: 'HTML' } },
+  ])('rejects malformed owner preview/reveal descriptors %j', async patch => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => response({ data: { ...arPreview, ...patch } }));
+    const api = projectApi({ csrf: () => undefined, fetcher });
+    await expect(api.arPreview(project.id)).rejects.toMatchObject({ status: 502 });
+    await expect(api.arReveal(project.id, 3)).rejects.toMatchObject({ status: 502 });
+  });
+  it.each([targetPath, revealPath, `${revealPath}&targetId=${targetId}`])('fetches private owner bytes without caching or redirects: %s', async path => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('private bytes', { headers: { 'Content-Type': 'application/octet-stream' } }));
+    const result = await projectApi({ csrf: () => undefined, fetcher }).arBytes(path, new AbortController().signal);
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(result);
+    });
+    expect(text).toBe('private bytes');
+    expect(fetcher).toHaveBeenCalledWith(path, expect.objectContaining({ credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: expect.any(AbortSignal) }));
+  });
+  it.each([
+    `https://example.test${targetPath}`, `//example.test${revealPath}`,
+    `/api/v1/projects/${project.id}/ar/target/${targetId}?projectVersion=3`,
+    targetPath.replace('?projectVersion=3', ''), targetPath.replace('projectVersion=3', 'projectVersion=0'),
+    `${revealPath}&unexpected=1`, `/api/v1/media/${project.id}/content`,
+  ])('rejects an unreviewed private content route before fetch: %s', async path => {
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(projectApi({ csrf: () => undefined, fetcher }).arBytes(path, new AbortController().signal)).rejects.toMatchObject({ code: 'INVALID_CONTENT_PATH', status: 502 });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('refreshes unauthorized sessions and preserves owner content denial codes', async () => {
+    const unauthorized = vi.fn();
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response({ error: { code: 'AUTHENTICATION_REQUIRED' } }, 401));
+    await expect(projectApi({ csrf: () => undefined, fetcher, unauthorized }).arBytes(targetPath, new AbortController().signal)).rejects.toMatchObject({ status: 401, code: 'AUTHENTICATION_REQUIRED' });
+    expect(unauthorized).toHaveBeenCalledTimes(1);
+  });
+  it.each(['epoch', 'abort'])('discards owner bytes arriving after %s changes', async kind => {
+    let epoch = 1; const controller = new AbortController();
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => {
+      if (kind === 'epoch') epoch++; else controller.abort();
+      return new Response('private bytes');
+    });
+    await expect(projectApi({ csrf: () => undefined, fetcher, epoch: () => epoch }).arBytes(targetPath, controller.signal)).rejects.toMatchObject({ code: 'STALE_RESPONSE', status: 0 });
+  });
+
   it('reads only the owner AR projection and sends version, CSRF and a stable intent on writes', async () => {
     const body = { monthNumber: 12, revealAssetId: project.id, readableText: 'A meaningful message' };
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response({ data: { config: { ...body, status: 'UNAVAILABLE' }, projectVersion: 5 } }))
@@ -102,6 +175,27 @@ describe('Project HTTP API and private query contract', () => {
     expect(projectKeys.detail('actor-a', project.id)).not.toEqual(projectKeys.detail('actor-b', project.id));
     expect(projectListOptions('actor-a', { cursor: 'x' }, api).queryKey).toEqual(projectKeys.list('actor-a', { cursor: 'x' }));
     expect(projectDetailOptions('actor-a', project.id, api).queryKey).toEqual(projectKeys.detail('actor-a', project.id));
+  });
+  it('reads one typed saved preview revision privately and keeps its query cache actor-scoped', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response({ data: preview }));
+    const api = projectApi({ csrf: () => undefined, fetcher });
+    expect(await api.preview(project.id)).toEqual(preview);
+    expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/projects/${project.id}/preview`);
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+    expect(projectKeys.preview('actor-a', project.id)).not.toEqual(projectKeys.preview('actor-b', project.id));
+    expect(projectPreviewOptions('actor-a', project.id, api).queryKey).toEqual(projectKeys.preview('actor-a', project.id));
+  });
+  it.each([
+    (value: ProjectPreview) => ({ ...value, projectVersion: 2 }),
+    (value: ProjectPreview) => ({ ...value, readiness: { ...value.readiness, finalizationContentReady: undefined } as unknown as ProjectPreview['readiness'] }),
+    (value: ProjectPreview) => ({ ...value, readiness: { ...value.readiness, issues: { ...value.readiness.issues, preview: ['PREVIEW_INVALID_PROJECT'] } } as unknown as ProjectPreview['readiness'] }),
+    (value: ProjectPreview) => ({ ...value, months: value.months.slice(1) }),
+    (value: ProjectPreview) => ({ ...value, specialDates: [{ ...value.specialDates[0], date: '2029-02-29' }] }),
+    (value: ProjectPreview) => ({ ...value, months: value.months.map((month, index) => index === 0 ? { ...month, images: [{ assetId: project.id, altText: '', crop: null, contentPath: 'https://example.test/photo' }] } : month) }),
+  ])('rejects malformed or non-public Preview DTOs', async mutate => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response({ data: mutate(preview) }));
+    await expect(projectApi({ csrf: () => undefined, fetcher }).preview(project.id))
+      .rejects.toMatchObject({ code: 'PROVIDER_UNAVAILABLE', status: 502 });
   });
   it('reads all twelve ordered Month summaries and sends conditional lifecycle requests', async () => {
     const monthRows = Array.from({ length: 12 }, (_, index) => ({ monthNumber: index + 1, caption: null, images: [] }));

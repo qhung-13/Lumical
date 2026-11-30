@@ -318,6 +318,7 @@ model ARTargetArtifact {
   targetId                     String                @unique @default(uuid()) @map("target_id") @db.Uuid
   status                       ARReadiness           @default(PREPARING)
   artifactReference            String?               @unique @map("artifact_reference")
+  artifactBytes                Bytes?                @map("artifact_bytes")
   adapterMetadata              Json?                 @map("adapter_metadata")
   preparedAt                   DateTime?             @map("prepared_at") @db.Timestamptz(3)
   createdAt                    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -337,10 +338,13 @@ model ProjectARExperience {
   ownerId           String            @map("owner_id") @db.Uuid
   monthNumber       Int               @map("month_number") @db.SmallInt
   revealAssetId     String            @map("reveal_asset_id") @db.Uuid
+  revealContentVersion Int?          @map("reveal_content_version")
   readableText      String            @map("readable_text")
   sourceRevision    Int               @map("source_revision")
   preparationStatus ARReadiness       @default(NOT_CONFIGURED) @map("preparation_status")
   targetArtifactId  String?           @map("target_artifact_id") @db.Uuid
+  mappingConfirmationDigest String?  @map("mapping_confirmation_digest") @db.VarChar(64)
+  mappingConfirmedAt DateTime?       @map("mapping_confirmed_at") @db.Timestamptz(3)
   project           CalendarProject   @relation("ProjectARExperience_project", fields: [projectId, ownerId], references: [id, ownerId], onDelete: Restrict, onUpdate: Restrict)
   asset             MediaAsset        @relation("ProjectARExperience_asset", fields: [revealAssetId, ownerId], references: [id, ownerId], onDelete: Restrict, onUpdate: Restrict)
   artifact          ARTargetArtifact? @relation("ProjectARExperience_artifact", fields: [targetArtifactId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)

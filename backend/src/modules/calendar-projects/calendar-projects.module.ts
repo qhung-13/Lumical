@@ -1,3 +1,4 @@
+import { OwnerARContent } from './application/owner-ar-content';
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../platform/database/database.module';
 import { IdentityModule } from '../identity/identity.module';
@@ -13,6 +14,12 @@ import { ProjectRepository } from './application/project-repository';
 import { PrismaProjectCreation } from './infrastructure/prisma-project-creation';
 import { PrismaProjectRepository } from './infrastructure/prisma-project';
 import { ProjectController } from './interface/project.controller';
+import { ReadinessRepository } from './application/readiness-repository';
+import { PrismaReadinessRepository } from './infrastructure/prisma-readiness';
+import { PreparationJobs, PrepareTarget } from './application/prepare-target';
+import { TargetCompiler } from './application/target-compiler';
+import { MindARTargetCompiler } from './infrastructure/mindar-compiler';
+import { PrismaPreparationJobs } from './infrastructure/prisma-preparation-jobs';
 
 @Module({
   imports: [DatabaseModule, IdentityModule, TemplatesModule, MediaModule],
@@ -20,6 +27,10 @@ import { ProjectController } from './interface/project.controller';
   providers: [
     CreateProject,
     ProjectOwnerService,
+    OwnerARContent,
+    PrepareTarget,
+    { provide: PreparationJobs, useClass: PrismaPreparationJobs },
+    { provide: TargetCompiler, useClass: MindARTargetCompiler },
     {
       provide: CALENDAR_TIME_ZONE,
       useFactory: () => {
@@ -36,7 +47,8 @@ import { ProjectController } from './interface/project.controller';
     },
     { provide: ProjectCreationRepository, useClass: PrismaProjectCreation },
     { provide: ProjectRepository, useClass: PrismaProjectRepository },
+    { provide: ReadinessRepository, useClass: PrismaReadinessRepository },
   ],
-  exports: [CreateProject],
+  exports: [CreateProject, PrepareTarget],
 })
 export class CalendarProjectsModule {}

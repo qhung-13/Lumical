@@ -42,7 +42,7 @@ import { DeleteMediaController } from './interface/delete-media.controller';
     OwnerMediaController,
     DeleteMediaController,
   ],
-  exports: [MediaCleanup, OwnerMediaRepository],
+  exports: [OwnerMedia, MediaCleanup, OwnerMediaRepository, MediaContent],
   providers: [
     UploadIntake,
     FinalizeMedia,

@@ -33,6 +33,7 @@ export abstract class MediaCleanupRepository {
   ): Promise<'DELETED' | 'RETAINED'>;
   abstract scan(now: Date, limit: number): Promise<void>;
   abstract claim(now: Date): Promise<CleanupClaim | null>;
+  abstract canPurge(claim: CleanupClaim, now: Date): Promise<boolean>;
   abstract finish(
     claim: CleanupClaim,
     result: CleanupOutcome,
@@ -84,9 +85,11 @@ export class MediaCleanup {
     if (signal.aborted) return 0;
     await this.repository.scan(this.clock.now(), limit);
     let processed = 0;
-    while (processed < limit && !signal.aborted) {
+    for (let attempt = 0; attempt < limit && !signal.aborted; attempt++) {
       const claim = await this.repository.claim(this.clock.now());
       if (!claim) break;
+      if (!(await this.repository.canPurge(claim, this.clock.now()))) continue;
+      if (signal.aborted) break;
       let result: Awaited<ReturnType<MediaPurge['purge']>>;
       try {
         result = await this.storage.purge(claim.target, signal);

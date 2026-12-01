@@ -84,7 +84,7 @@ try {
         }),
       );
       await check(
-        'migration history, exact P0 table set and Prisma schema alignment',
+        'migration history, exact table set and Prisma schema alignment',
         async () => {
           assert.equal(
             (
@@ -100,7 +100,7 @@ try {
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema='lumical' AND table_type='BASE TABLE' AND table_name<>'_prisma_migrations'",
               )
             ).rows[0].count,
-            '30',
+            '37',
           );
           const category = await bootstrap.query(`SELECT is_nullable, column_default, udt_name FROM information_schema.columns
             WHERE table_schema='lumical' AND table_name='templates' AND column_name='category'`);

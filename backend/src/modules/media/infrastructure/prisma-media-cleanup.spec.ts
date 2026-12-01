@@ -15,8 +15,16 @@ it.each([
   const client = {
     $queryRaw: jest.fn(),
     mediaAsset: { findUnique: jest.fn().mockResolvedValue({ id: 'asset' }) },
+    projectMonthMedia: { count: jest.fn().mockResolvedValue(0) },
+    projectARExperience: { count: jest.fn().mockResolvedValue(0) },
+    orderMediaReference: { count: jest.fn().mockResolvedValue(0) },
+    shareableMediaReference: { findFirst: jest.fn().mockResolvedValue(null) },
     jobRecord: {
-      findUnique: jest.fn().mockResolvedValue({ id: claim.id, claimedBy: claim.token, condition: 'RUNNING', attempts: 1 }),
+      count: jest.fn().mockResolvedValue(0),
+      findUnique: jest.fn().mockResolvedValue({
+        id: claim.id, objectId: 'asset', kind: 'MEDIA_DELETE', claimedBy: claim.token,
+        condition: 'RUNNING', attempts: 1, leaseUntil: new Date(now.getTime() + 120_000),
+      }),
       update: jest.fn(),
     },
   };
@@ -37,4 +45,21 @@ it.each([
     }),
   });
   expect(client.jobRecord.update).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the batch bounded when a claim fails the final purge gate', async () => {
+  const claim: CleanupClaim = {
+    id: 'job', token: 'lease',
+    target: { binding: { assetId: 'asset', ownerId: 'owner', uploadIntentId: 'intent' }, pinned: null },
+  };
+  const repository = new PrismaMediaCleanup({} as PrismaTransactions);
+  jest.spyOn(repository, 'scan').mockResolvedValue(undefined);
+  const claimNext = jest.spyOn(repository, 'claim').mockResolvedValue(claim);
+  jest.spyOn(repository, 'canPurge').mockResolvedValue(false);
+  const purge = jest.fn();
+  const cleanup = new MediaCleanup({} as ActiveAccounts, repository, { purge }, { now: () => new Date() });
+
+  await expect(cleanup.runBatch(1, new AbortController().signal)).resolves.toBe(0);
+  expect(claimNext).toHaveBeenCalledTimes(1);
+  expect(purge).not.toHaveBeenCalled();
 });

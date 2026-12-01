@@ -96,3 +96,13 @@ export function assertProjectVersion(
   if (expectedVersion !== root.version)
     throw new ProjectError('VERSION_CONFLICT', undefined, root.version);
 }
+
+// §12: a mutation carries the ETag of the state it was decided on. An absent
+// precondition is a domain decision (428); a malformed one is a bad request.
+export function expectedVersion(etag: string | undefined): number | undefined {
+  if (etag === undefined) return undefined;
+  const match = /^"([1-9][0-9]*)"$/.exec(etag);
+  if (!match || !Number.isSafeInteger(Number(match[1])))
+    throw new ProjectError('VALIDATION_FAILED');
+  return Number(match[1]);
+}

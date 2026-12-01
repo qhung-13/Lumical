@@ -167,6 +167,14 @@ export class PrismaProjectRepository extends ProjectRepository {
     context: TransactionContext,
   ): Promise<void> {
     const client = this.client(context);
+    // The caller already locked the Project and checked Order history.
+    if (
+      await client.shareableCalendarVersion.findFirst({
+        where: { projectId: id, ownerId },
+        select: { id: true },
+      })
+    ) throw new ProjectError('CONFLICT');
+
     // Every foreign key into these rows is Restrict, so project-scoped children
     // go first, deepest relation first. Media assets stay with the account.
     await this.cancelARPreparation(client, id);

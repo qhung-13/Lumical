@@ -6,12 +6,84 @@ import {
 import { PrismaTransactions } from '../../../platform/database/infrastructure/prisma-transactions';
 import { ReadinessRepository } from '../application/readiness-repository';
 import type { ProjectRecord } from '../application/project-repository';
-import { ownerRevealBinding, usable, type ReadinessMedia, type ReadinessSnapshot } from '../domain/readiness';
+import { ownerRevealBinding, usable, type PreparationProof, type ReadinessMedia, type ReadinessSnapshot } from '../domain/readiness';
 import { sha256 } from '../application/prepare-target';
 import { MINDAR_COMPILER, SOURCE_TRANSFORM } from './mindar-compiler';
 import { projectLayout } from '../domain/project';
 import { primaryPhotoAspect, validPrimaryPhotoRaster } from '../domain/primary-photo';
 import { arMappingFingerprint } from './ar-mapping-fingerprint';
+import { MAX_TARGET_BYTES } from '../application/target-compiler';
+import type { ARTargetArtifact, ProjectARExperience } from '../../../platform/database/infrastructure/generated/client';
+
+type StoredAR = Pick<ProjectARExperience,
+  'monthNumber' | 'revealAssetId' | 'revealContentVersion' | 'readableText' | 'sourceRevision' | 'preparationStatus'>;
+type StoredArtifact = Pick<ARTargetArtifact,
+  'id' | 'projectId' | 'ownerId' | 'sourceRevision' | 'targetId' | 'status' | 'preparedAt' | 'artifactBytes' | 'artifactReference' | 'adapterMetadata'>;
+
+export function verifyStoredPreparation(
+  project: Pick<ProjectRecord, 'id' | 'ownerId' | 'version' | 'baselineStyle'>,
+  ar: StoredAR | null,
+  artifact: StoredArtifact | null,
+  primary: { crop: unknown } | null | undefined,
+  source: ReadinessMedia | null | undefined,
+  reveal: ReadinessMedia | null,
+) {
+  const { id: projectId, ownerId } = project;
+  const metadata = artifact?.adapterMetadata;
+  const layout = projectLayout(project.baselineStyle).type;
+  const fallback = ar && ownerRevealBinding(project, ar, reveal ?? null);
+  let proof: PreparationProof | null = null;
+  let raster: { width: number; height: number; pixelDigest: string; compiler: string; transform: string } | null = null;
+  if (
+    ar?.preparationStatus === 'READY' &&
+    artifact?.status === 'READY' &&
+    artifact.projectId === projectId &&
+    artifact.ownerId === ownerId &&
+    artifact.preparedAt &&
+    artifact.sourceRevision === project.version &&
+    artifact.artifactBytes?.length &&
+    artifact.artifactBytes.length <= MAX_TARGET_BYTES &&
+    metadata &&
+    typeof metadata === 'object' &&
+    !Array.isArray(metadata) &&
+    metadata.compiler === MINDAR_COMPILER &&
+    metadata.transform === SOURCE_TRANSFORM &&
+    primary?.crop === null &&
+    metadata.layout === layout &&
+    validPrimaryPhotoRaster(metadata.regionWidth, metadata.regionHeight, primaryPhotoAspect(layout)) &&
+    source?.category === 'IMAGE' &&
+    usable(source, ownerId) &&
+    fallback &&
+    metadata.monthNumber === ar.monthNumber &&
+    metadata.sourceAssetId === source.id &&
+    metadata.sourceContentVersion === source.contentVersion &&
+    metadata.revealAssetId === fallback.revealAssetId &&
+    metadata.revealContentVersion === fallback.revealContentVersion &&
+    typeof metadata.sourceDigest === 'string' &&
+    /^[a-f0-9]{64}$/.test(metadata.sourceDigest) &&
+    typeof metadata.pixelDigest === 'string' &&
+    /^[a-f0-9]{64}$/.test(metadata.pixelDigest)
+  ) {
+    const artifactDigest = sha256(artifact.artifactBytes);
+    if (
+      artifact.artifactReference === `db:ar:${artifact.id}:${artifactDigest}`
+    ) {
+      raster = {
+        width: Number(metadata.regionWidth), height: Number(metadata.regionHeight),
+        pixelDigest: metadata.pixelDigest, compiler: metadata.compiler, transform: metadata.transform,
+      };
+      proof = {
+        artifactDigest,
+        sourceDigest: metadata.sourceDigest,
+        revealAssetId: fallback.revealAssetId,
+        revealContentVersion: fallback.revealContentVersion,
+        fallback,
+      };
+    }
+  }
+  const mappingDigest = artifact && proof && arMappingFingerprint(artifact.id, artifact.targetId, proof);
+  return { proof, mappingDigest, raster };
+}
 
 @Injectable()
 export class PrismaReadinessRepository extends ReadinessRepository {
@@ -114,57 +186,13 @@ export class PrismaReadinessRepository extends ReadinessRepository {
       ]),
     );
     const artifact = ar?.artifact;
-    const metadata = artifact?.adapterMetadata;
     const primary = ar && months.find((month) => month.monthNumber === ar.monthNumber)
       ?.projectMonthMedia_month.find((image) => image.position === 0);
     const source = primary && media.get(primary.assetId);
-    const layout = projectLayout(project.baselineStyle).type;
     const reveal = ar && media.get(ar.revealAssetId);
-    const fallback = ar && ownerRevealBinding(project, ar, reveal ?? null);
-    let proof = null;
-    if (
-      ar?.preparationStatus === 'READY' &&
-      artifact?.status === 'READY' &&
-      artifact.projectId === projectId &&
-      artifact.ownerId === ownerId &&
-      artifact.preparedAt &&
-      artifact.sourceRevision === project.version &&
-      artifact.artifactBytes?.length &&
-      metadata &&
-      typeof metadata === 'object' &&
-      !Array.isArray(metadata) &&
-      metadata.compiler === MINDAR_COMPILER &&
-      metadata.transform === SOURCE_TRANSFORM &&
-      primary?.crop === null &&
-      metadata.layout === layout &&
-      validPrimaryPhotoRaster(metadata.regionWidth, metadata.regionHeight, primaryPhotoAspect(layout)) &&
-      source?.category === 'IMAGE' &&
-      usable(source, ownerId) &&
-      fallback &&
-      metadata.monthNumber === ar.monthNumber &&
-      metadata.sourceAssetId === source.id &&
-      metadata.sourceContentVersion === source.contentVersion &&
-      metadata.revealAssetId === fallback.revealAssetId &&
-      metadata.revealContentVersion === fallback.revealContentVersion &&
-      typeof metadata.sourceDigest === 'string' &&
-      /^[a-f0-9]{64}$/.test(metadata.sourceDigest) &&
-      typeof metadata.pixelDigest === 'string' &&
-      /^[a-f0-9]{64}$/.test(metadata.pixelDigest)
-    ) {
-      const artifactDigest = sha256(artifact.artifactBytes);
-      if (
-        artifact.artifactReference === `db:ar:${artifact.id}:${artifactDigest}`
-      ) {
-        proof = {
-          artifactDigest,
-          sourceDigest: metadata.sourceDigest,
-          revealAssetId: fallback.revealAssetId,
-          revealContentVersion: fallback.revealContentVersion,
-          fallback,
-        };
-      }
-    }
-    const mappingDigest = artifact && proof && arMappingFingerprint(artifact.id, artifact.targetId, proof);
+    const { proof, mappingDigest } = verifyStoredPreparation(
+      project, ar, artifact ?? null, primary, source, reveal ?? null,
+    );
     return {
       project: {
         id: project.id,

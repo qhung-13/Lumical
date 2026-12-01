@@ -48,7 +48,7 @@ export class PrismaDatabase
       // rows. Catalog visibility alone also permits INSERT-only principals.
       await this.database.$queryRaw`SELECT 1 FROM lumical.users LIMIT 0`;
       const result = await this.database.$queryRaw<{ ready: boolean }[]>`
-        SELECT count(*) = 30 AS ready
+        SELECT count(*) = 37 AS ready
         FROM information_schema.tables
         WHERE table_schema = 'lumical'
           AND table_type = 'BASE TABLE'
@@ -60,7 +60,9 @@ export class PrismaDatabase
             'order_media_references','order_ar_snapshots','payment_attempts','payment_operations',
             'payment_settlements','fulfillments','fulfillment_events','recipient_shares',
             'recipient_access_sessions','admin_content_access','admin_audit_events',
-            'idempotency_records','provider_event_inbox','job_records'
+            'idempotency_records','provider_event_inbox','job_records',
+            'shareable_calendar_versions','finalization_sequences','shareable_month_snapshots',
+            'shareable_special_date_snapshots','shareable_media_references','shareable_ar_snapshots','finalization_intents'
           )
       `;
       return result[0]?.ready === true;

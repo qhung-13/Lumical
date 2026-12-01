@@ -1,9 +1,13 @@
+import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
   Prisma,
   type MediaAsset,
 } from '../../../platform/database/infrastructure/generated/client';
-import type { TransactionContext } from '../../../platform/database/application/transactions';
+import {
+  Transactions,
+  type TransactionContext,
+} from '../../../platform/database/application/transactions';
 import type { PrismaTransactions } from '../../../platform/database/infrastructure/prisma-transactions';
 import type { ActiveAccountPrincipal } from '../../identity/domain/identity';
 import {
@@ -13,7 +17,6 @@ import {
 import {
   assertCaptureMonths,
   verifiedMediaPin,
-  type VerifiedRetainedMedia,
 } from '../domain/finalization-capture';
 import {
   assertProjectAction,
@@ -23,22 +26,21 @@ import {
   ProjectError,
 } from '../domain/project';
 import { verifyStoredPreparation } from './prisma-readiness';
-import type { PrismaProjectRepository } from './prisma-project';
+import { ProjectRepository } from '../application/project-repository';
+import {
+  FINALIZATION_CREATE,
+  FinalizationRepository,
+  type SnapshotCaptureRequest,
+} from '../application/finalization-repository';
 
-export interface SnapshotCaptureRequest {
-  readonly projectId: string;
-  readonly ifMatch: string | undefined;
-  readonly reviewedProjectVersion: number;
-  // Supplied exclusively by a trusted server-side verifier after reading the
-  // exact original, verifying its SHA-256 and acquiring a durable immutable
-  // generation that cannot be reclaimed before pinning. Cloudinary evidence
-  // alone is insufficient. No production verifier or writer is registered.
-  readonly retainedMedia: readonly VerifiedRetainedMedia[];
-  readonly intent?: {
-    readonly keyDigest: string;
-    readonly requestDigest: string;
-  };
-}
+const versionReceipt = {
+  id: true,
+  projectId: true,
+  versionNumber: true,
+  sourceProjectRevision: true,
+  reviewedProjectVersion: true,
+  createdAt: true,
+} satisfies Prisma.ShareableCalendarVersionSelect;
 
 type CaptureAsset = Pick<
   MediaAsset,
@@ -64,11 +66,90 @@ function readinessMedia(asset: CaptureAsset) {
   };
 }
 
-export class PrismaFinalizationCapture {
+@Injectable()
+export class PrismaFinalizationCapture extends FinalizationRepository {
   constructor(
-    private readonly transactions: PrismaTransactions,
-    private readonly projects: PrismaProjectRepository,
-  ) {}
+    @Inject(Transactions) private readonly transactions: PrismaTransactions,
+    @Inject(ProjectRepository) private readonly projects: ProjectRepository,
+  ) {
+    super();
+  }
+
+  assertStandalone(): void {
+    this.transactions.assertNoActiveTransaction();
+  }
+
+  async findIntent(
+    actorId: string,
+    keyDigest: string,
+    context: TransactionContext,
+  ) {
+    const db = this.transactions.clientFor(context);
+    const intent = await db.finalizationIntent.findUnique({
+      where: {
+        actorId_operation_keyDigest: {
+          actorId,
+          operation: FINALIZATION_CREATE,
+          keyDigest,
+        },
+      },
+      select: { requestDigest: true, projectId: true, versionId: true },
+    });
+    if (!intent) return null;
+    // Distinguish an absent intent from known history that cannot be returned.
+    const version = await db.shareableCalendarVersion.findUnique({
+      where: {
+        id_projectId_ownerId: {
+          id: intent.versionId,
+          projectId: intent.projectId,
+          ownerId: actorId,
+        },
+        project: { ownerId: actorId },
+      },
+      select: versionReceipt,
+    });
+    return { requestDigest: intent.requestDigest, version };
+  }
+
+  databaseFailure(error: unknown): 'RETRY' | 'UNAVAILABLE' | null {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return null;
+    const { code, meta } = error;
+    const cause = (
+      meta?.driverAdapterError as
+        | {
+            cause?: { originalCode?: string; constraint?: { index?: string } };
+          }
+        | undefined
+    )?.cause;
+    const sqlState = meta?.code ?? cause?.originalCode;
+    if (
+      code === 'P2034' ||
+      (['P2010', 'P2039'].includes(code) &&
+        (sqlState === '40001' || sqlState === '40P01'))
+    )
+      return 'RETRY';
+
+    const target = meta?.target;
+    if (
+      code === 'P2002' &&
+      (target === 'finalization_intents_pkey' ||
+        cause?.constraint?.index === 'finalization_intents_pkey' ||
+        (meta?.modelName === 'FinalizationIntent' &&
+          Array.isArray(target) &&
+          target.join(',') === 'actor_id,operation,key_digest'))
+    )
+      return 'RETRY';
+
+    if (
+      ['P1001', 'P1002', 'P1008', 'P1017', 'P2024', 'P2028'].includes(code) ||
+      (typeof sqlState === 'string' &&
+        ['08000', '08003', '08006', '08007', '57014', '57P01'].includes(
+          sqlState,
+        ))
+    )
+      return 'UNAVAILABLE';
+    return null;
+  }
 
   // Call from the ActiveAccounts mutation callback, with a server-verified
   // attestation. The caller owns retry of the complete Serializable transaction.
@@ -266,14 +347,7 @@ export class PrismaFinalizationCapture {
         layout: { ...layout },
         stylePreset: { ...stylePreset },
       },
-      select: {
-        id: true,
-        projectId: true,
-        versionNumber: true,
-        sourceProjectRevision: true,
-        reviewedProjectVersion: true,
-        createdAt: true,
-      },
+      select: versionReceipt,
     });
     const scope = { versionId: version.id, projectId, ownerId };
     await db.shareableMonthSnapshot.createMany({
@@ -334,7 +408,7 @@ export class PrismaFinalizationCapture {
           versionId: version.id,
           projectId,
           actorId: ownerId,
-          operation: 'FINALIZATION_CREATE',
+          operation: FINALIZATION_CREATE,
         },
       });
     }

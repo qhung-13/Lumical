@@ -21,11 +21,17 @@ import { TargetCompiler } from './application/target-compiler';
 import { MindARTargetCompiler } from './infrastructure/mindar-compiler';
 import { PrismaPreparationJobs } from './infrastructure/prisma-preparation-jobs';
 
+import { CreateFinalization } from './application/create-finalization';
+import { FinalizationRepository } from './application/finalization-repository';
+import { PrismaFinalizationCapture } from './infrastructure/prisma-finalization-capture';
+
 @Module({
   imports: [DatabaseModule, IdentityModule, TemplatesModule, MediaModule],
   controllers: [ProjectController],
   providers: [
     CreateProject,
+    CreateFinalization,
+    { provide: FinalizationRepository, useClass: PrismaFinalizationCapture },
     ProjectOwnerService,
     OwnerARContent,
     PrepareTarget,
@@ -49,6 +55,6 @@ import { PrismaPreparationJobs } from './infrastructure/prisma-preparation-jobs'
     { provide: ProjectRepository, useClass: PrismaProjectRepository },
     { provide: ReadinessRepository, useClass: PrismaReadinessRepository },
   ],
-  exports: [CreateProject, PrepareTarget],
+  exports: [CreateProject, CreateFinalization, PrepareTarget],
 })
 export class CalendarProjectsModule {}

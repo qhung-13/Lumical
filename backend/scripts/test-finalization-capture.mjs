@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { withDisposablePostgres } from './disposable-postgres.mjs';
+import { runFinalizationIntentCases } from '../test/database/finalization-intent-cases.mjs';
 import {
   artifactFixture,
   mediaFixture,
@@ -1101,6 +1102,14 @@ await withDisposablePostgres(async ({ url }) => {
     console.log(
       'PASS: history survives Project, Month, Template, current artifact and Media changes; new and legacy cleanup cannot enqueue a retained pin',
     );
+    await runFinalizationIntentCases({
+      db, migration, blocker, observer, observeBlock,
+      newOwner: () => account(db),
+      graph: (owner) => currentGraph(db, owner, revision),
+      snapshot,
+      cleanupAsset: (id, ownerId, now) =>
+        transactions.run((context) => cleanup.request(id, ownerId, now, context)),
+    });
   } finally {
     await Promise.all([
       database.onModuleDestroy(),

@@ -78,7 +78,7 @@ export interface ProjectPreviewView {
 
 // A race is worth restarting; a refusal from Identity, the domain or the
 // contract is a truthful answer that must reach the client unchanged.
-function restartable(error: unknown): boolean {
+export function restartable(error: unknown): boolean {
   if (error instanceof ProjectError || error instanceof HttpException)
     return false;
   if (

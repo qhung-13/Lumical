@@ -512,3 +512,33 @@ export function projectListInput(input: unknown): ProjectListQuery {
     limit,
   };
 }
+
+// The retained Version list shares the Project list's opaque cursor and bounded
+// page, but has no state filter: owner scope decides and both Working and
+// Archived Projects keep their history (CR-S01 proposal).
+export interface VersionListQuery {
+  readonly after?: { readonly createdAt: Date; readonly id: string };
+  readonly limit: number;
+}
+
+export function versionListInput(input: unknown): VersionListQuery {
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    throw new ProjectError('VALIDATION_FAILED');
+  const value = input as Record<string, unknown>;
+  if (
+    Object.keys(value).some((key) => !['cursor', 'limit'].includes(key))
+  )
+    throw new ProjectError('VALIDATION_FAILED');
+  const limit = value.limit === undefined ? 20 : value.limit;
+  if (
+    typeof limit !== 'number' ||
+    !Number.isSafeInteger(limit) ||
+    limit < 1 ||
+    limit > 50
+  )
+    throw new ProjectError('VALIDATION_FAILED', 'limit');
+  return {
+    after: projectCursor(value.cursor),
+    limit,
+  };
+}

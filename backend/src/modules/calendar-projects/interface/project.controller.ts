@@ -1,7 +1,8 @@
 import { parseMediaRange, resolveMediaRange } from '../../media/application/media-range';
 import { OwnerARContent } from '../application/owner-ar-content';
+import { OwnerVersions } from '../application/owner-versions';
 import { streamPrivateMedia } from '../../media/interface/private-media-stream';
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req, Res, applyDecorators } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Head, HttpCode, Inject, Param, Patch, Post, Put, Query, Req, Res, applyDecorators } from '@nestjs/common';
 import { ApiBody, ApiCookieAuth, ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { IdentityPolicy } from '../../identity/application/ports';
@@ -10,10 +11,15 @@ import { ProjectOwnerService, type ProjectBrowserContext } from '../application/
 import { PROJECT_STATUSES, type ProjectView } from '../domain/project';
 import { ARCurrentResponseDto, ARConfigResponseDto, ARMappingConfirmationDto, ARWriteDto, EventWriteDto, MonthPatchDto, SpecialDateResponseDto, SpecialDatesResponseDto } from './personalization-dto';
 import { ARPreviewDataDto, ARPreviewResponseDto, MonthResponseDto, ProjectCreateDto, ProjectDataDto, ProjectDeleteDto, ProjectDetailDataDto, ProjectDetailResponseDto, ProjectListResponseDto, ProjectMonthsDataDto, ProjectMonthsResponseDto, ProjectPatchDto, ProjectPreviewDataDto, ProjectPreviewResponseDto, ProjectResponseDto, ErrorResponseDto } from './dto';
+import { FinalizationResponseDto, FinalizationReviewDto, VersionDetailResponseDto, VersionListResponseDto } from './version-dto';
 
 // Local copies of the identity controller's transport decorators so Project
 // mutations read the same way in the generated contract as the account command.
 const errors = () => applyDecorators(...[401, 403, 404, 409, 412, 422, 428, 500, 503].map((status) => ApiResponse({ status, type: ErrorResponseDto })));
+// Retained Version reads validate their own cursor/limit (422), reauthorize
+// every byte request (409/503) and sit behind the shared account rate limit.
+const readErrors = () => applyDecorators(...[401, 403, 404, 409, 422, 429, 500, 503].map((status) => ApiResponse({ status, type: ErrorResponseDto })));
+const finalizationErrors = () => applyDecorators(...[401, 403, 404, 409, 412, 422, 428, 429, 500, 503].map((status) => ApiResponse({ status, type: ErrorResponseDto })));
 const origin = () => ApiHeader({ name: 'Origin', required: true, schema: { type: 'string' } });
 const csrf = () => ApiHeader({ name: 'X-CSRF-Token', required: true, schema: { type: 'string' } });
 const intent = () => ApiHeader({ name: 'Idempotency-Key', required: true, schema: { type: 'string', pattern: '^[A-Za-z0-9_-]{16,128}$' } });
@@ -27,6 +33,7 @@ export class ProjectController {
     @Inject(ProjectOwnerService) private readonly service: ProjectOwnerService,
     @Inject(IdentityPolicy) private readonly policy: IdentityPolicy,
     @Inject(OwnerARContent) private readonly arContent: OwnerARContent,
+    @Inject(OwnerVersions) private readonly versions: OwnerVersions,
   ) {}
 
   // The transport owns only request/response; every rule below belongs to an
@@ -276,6 +283,123 @@ export class ProjectController {
   async deleteAR(@Param('id') id: string, @Req() req: Request, @Res() res: Response) {
     const version = await this.service.deleteAR(this.id(id), req.get('If-Match'), this.auth(req));
     this.removed(res, version);
+  }
+
+  @Post(':id/finalizations') @origin() @csrf() @preconditions() @intent() @ApiCookieAuth() @finalizationErrors()
+  @ApiOperation({ operationId: 'createProjectFinalization', summary: 'Capture the reviewed Project revision into a durable retained Version; an authorized replay returns the same receipt.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ type: FinalizationReviewDto })
+  @ApiResponse({ status: 201, type: FinalizationResponseDto, headers: { Location: { schema: { type: 'string' } } } })
+  async finalize(@Param('id') id: string, @Body() body: unknown, @Req() req: Request, @Res() res: Response) {
+    const receipt = await this.versions.finalize(this.id(id), body, req.get('If-Match'), req.get('Idempotency-Key'), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Location', `/api/v1/projects/${receipt.projectId}/versions/${receipt.versionId}`);
+    res.status(201).json({ data: receipt });
+  }
+
+  @Get(':id/versions') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'listProjectVersions', summary: 'Cursor page of the Project’s retained Versions, newest first; empty for an owned Project with none.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiQuery({ name: 'cursor', required: false, schema: { type: 'string', maxLength: 512 } })
+  @ApiQuery({ name: 'limit', required: false, schema: { type: 'integer', minimum: 1, maximum: 50, default: 20 } })
+  @ApiResponse({ status: 200, type: VersionListResponseDto })
+  async listVersions(@Param('id') id: string, @Query() raw: Record<string, string | undefined>, @Req() req: Request, @Res() res: Response) {
+    // Query strings arrive as text; the domain owns the validation and names the
+    // bad field. `cursor` is forwarded verbatim so `?cursor=` is rejected rather
+    // than silently serving page one.
+    const digits = (value: string | undefined) => value !== undefined && /^\d+$/.test(value) ? Number(value) : value;
+    const page = await this.versions.list(this.id(id), { cursor: raw.cursor, limit: digits(raw.limit) }, this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.vary('Cookie');
+    res.status(200).json({ data: page.data, meta: page.meta });
+  }
+
+  @Get(':id/versions/:versionId') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'getProjectVersion', summary: 'Read one retained Version as immutable captured JSON, including its scrubbed snapshot content.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 200, type: VersionDetailResponseDto })
+  async getVersion(@Param('id') id: string, @Param('versionId') versionId: string, @Req() req: Request, @Res() res: Response) {
+    const data = await this.versions.detail(this.id(id), this.id(versionId), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.vary('Cookie');
+    res.status(200).json({ data });
+  }
+
+  @Get(':id/versions/:versionId/media/:referenceId/content') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'getProjectVersionMedia', summary: 'Stream one retained media reference with owner/version/reference rechecks around private provider I/O.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiParam({ name: 'referenceId', format: 'uuid' })
+  @ApiHeader({ name: 'Range', required: false })
+  @ApiResponse({ status: 200, content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } })
+  @ApiResponse({ status: 206, description: 'Verified single byte range.' })
+  @ApiResponse({ status: 416, description: 'Unsatisfiable single byte range.' })
+  async versionMedia(@Param('id') id: string, @Param('versionId') versionId: string, @Param('referenceId') referenceId: string, @Req() req: Request, @Res() res: Response) {
+    await streamPrivateMedia(req, res, signal => this.versions.media(
+      this.id(id), this.id(versionId), this.id(referenceId), this.auth(req),
+      req.method === 'HEAD' ? 'HEAD' : 'GET', req.get('If-Range') ? undefined : req.get('Range'), signal,
+    ));
+  }
+
+  @Head(':id/versions/:versionId/media/:referenceId/content') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'headProjectVersionMedia', summary: 'Read the retained media headers with the same owner/version/reference rechecks and no bytes.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiParam({ name: 'referenceId', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Authorized metadata only; the body is never sent.' })
+  async headVersionMedia(@Param('id') id: string, @Param('versionId') versionId: string, @Param('referenceId') referenceId: string, @Req() req: Request, @Res() res: Response) {
+    await streamPrivateMedia(req, res, signal => this.versions.media(
+      this.id(id), this.id(versionId), this.id(referenceId), this.auth(req),
+      'HEAD', undefined, signal,
+    ));
+  }
+
+  @Get(':id/versions/:versionId/ar/targets/:targetId/artifact') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'getProjectVersionARTarget', summary: 'Download one retained AR artifact from its captured row; never a live target pointer or provider URL.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiParam({ name: 'targetId', format: 'uuid' })
+  @ApiHeader({ name: 'Range', required: false })
+  @ApiResponse({ status: 200, content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } })
+  @ApiResponse({ status: 206, description: 'Verified single byte range.' })
+  @ApiResponse({ status: 416, description: 'Unsatisfiable single byte range.' })
+  async versionArtifact(@Param('id') id: string, @Param('versionId') versionId: string, @Param('targetId') targetId: string, @Req() req: Request, @Res() res: Response) {
+    this.artifactResponse(req, res, await this.versions.artifact(this.id(id), this.id(versionId), this.id(targetId), this.auth(req)));
+  }
+
+  @Head(':id/versions/:versionId/ar/targets/:targetId/artifact') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'headProjectVersionARTarget', summary: 'Read the retained artifact headers with the same owner/version/target rechecks and no bytes.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiParam({ name: 'targetId', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Authorized metadata only; the body is never sent.' })
+  async headVersionArtifact(@Param('id') id: string, @Param('versionId') versionId: string, @Param('targetId') targetId: string, @Req() req: Request, @Res() res: Response) {
+    this.artifactResponse(req, res, await this.versions.artifact(this.id(id), this.id(versionId), this.id(targetId), this.auth(req)));
+  }
+
+  private artifactResponse(req: Request, res: Response, bytes: Uint8Array) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.vary('Cookie');
+    res.setHeader('Accept-Ranges', 'bytes');
+    let selected;
+    try {
+      const range = req.method === 'HEAD' || req.get('If-Range') ? undefined : parseMediaRange(req.get('Range'));
+      selected = range ? resolveMediaRange(range, bytes.byteLength) : undefined;
+    } catch {
+      res.setHeader('Content-Range', `bytes */${bytes.byteLength}`);
+      res.status(416).end();
+      return;
+    }
+    const body = selected ? bytes.subarray(selected.start, selected.end + 1) : bytes;
+    if (selected) res.setHeader('Content-Range', `bytes ${selected.start}-${selected.end}/${bytes.byteLength}`);
+    res.setHeader('Content-Length', body.byteLength);
+    res.status(selected ? 206 : 200);
+    if (req.method === 'HEAD') res.end();
+    else res.send(Buffer.from(body));
   }
 
   @Get(':id') @ApiCookieAuth() @errors()

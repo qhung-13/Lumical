@@ -24,6 +24,11 @@ import { PrismaPreparationJobs } from './infrastructure/prisma-preparation-jobs'
 import { CreateFinalization } from './application/create-finalization';
 import { FinalizationRepository } from './application/finalization-repository';
 import { PrismaFinalizationCapture } from './infrastructure/prisma-finalization-capture';
+import { OwnerVersions } from './application/owner-versions';
+import { RetainedMediaStage } from './application/retained-media-stage';
+import { VersionRepository } from './application/version-repository';
+import { GatedRetainedMediaStage } from './infrastructure/gated-retained-media-stage';
+import { PrismaVersionRepository } from './infrastructure/prisma-version-repository';
 
 @Module({
   imports: [DatabaseModule, IdentityModule, TemplatesModule, MediaModule],
@@ -32,6 +37,11 @@ import { PrismaFinalizationCapture } from './infrastructure/prisma-finalization-
     CreateProject,
     CreateFinalization,
     { provide: FinalizationRepository, useClass: PrismaFinalizationCapture },
+    // CR-S04: the production retained-media stage stays fail-closed until an
+    // immutable retention strategy is approved; tests override this binding.
+    { provide: RetainedMediaStage, useClass: GatedRetainedMediaStage },
+    { provide: VersionRepository, useClass: PrismaVersionRepository },
+    OwnerVersions,
     ProjectOwnerService,
     OwnerARContent,
     PrepareTarget,

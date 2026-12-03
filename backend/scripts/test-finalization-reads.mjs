@@ -36,11 +36,16 @@ const layout = {
 };
 const artifactBytes = Buffer.from('synthetic retained artifact bytes');
 const readableText = 'Original fallback';
-// The synthetic provider answers every retained fetch with these verified
-// facts, which must match what capture stored for each fixture asset.
+// The synthetic provider derives each asset's bytes from its own binding, so
+// a full or partial answer can be asserted against exactly the asset that
+// asked for it instead of one shared blob. The staged digest is the SHA-256
+// of those same bytes.
 const TOTAL_BYTES = 42;
 const CONTENT_TYPE = 'image/png';
-const CONTENT = Buffer.alloc(TOTAL_BYTES, 0x2a);
+const contentFor = (assetId) => {
+  const seed = createHash('sha256').update(`retained:${assetId}`).digest();
+  return Buffer.concat([seed, seed.subarray(0, 10)]); // 42 bytes
+};
 
 async function check(name, work) {
   await work();
@@ -85,8 +90,8 @@ class SyntheticRetainedStage extends RetainedMediaStage {
       sourceStorageReference: row.storage_reference,
       storageKey: `synthetic-retained/${row.id}`,
       storageGeneration: 'generation-1',
-      sourceContentHash: hash(row.id),
-      contentHash: hash(row.id),
+      sourceContentHash: hash(contentFor(row.id)),
+      contentHash: hash(contentFor(row.id)),
       byteLength: row.verified_bytes,
       mimeType: row.content_type,
     }));
@@ -95,17 +100,19 @@ class SyntheticRetainedStage extends RetainedMediaStage {
 
 const fakeContent = {
   async fetch(req) {
+    const bytes = contentFor(req.object.binding.assetId);
+    const total = bytes.byteLength;
     const range = req.range;
     let start = 0;
-    let end = TOTAL_BYTES - 1;
+    let end = total - 1;
     if (range) {
-      if (range.kind === 'SUFFIX') start = Math.max(0, TOTAL_BYTES - range.length);
+      if (range.kind === 'SUFFIX') start = Math.max(0, total - range.length);
       else {
         start = range.start;
-        end = range.kind === 'OPEN' ? TOTAL_BYTES - 1 : Math.min(range.end, TOTAL_BYTES - 1);
+        end = range.kind === 'OPEN' ? total - 1 : Math.min(range.end, total - 1);
       }
-      if (start >= TOTAL_BYTES || end < start)
-        return { kind: 'RANGE_NOT_SATISFIABLE', totalBytes: TOTAL_BYTES };
+      if (start >= total || end < start)
+        return { kind: 'RANGE_NOT_SATISFIABLE', totalBytes: total };
     }
     const length = end - start + 1;
     return {
@@ -113,12 +120,12 @@ const fakeContent = {
       status: range ? 206 : 200,
       contentType: CONTENT_TYPE,
       contentLength: length,
-      totalBytes: TOTAL_BYTES,
+      totalBytes: total,
       ...(range ? { contentRange: { start, end } } : {}),
       ...(req.method === 'GET'
         ? {
             body: (async function* () {
-              yield CONTENT.subarray(start, end + 1);
+              yield bytes.subarray(start, end + 1);
             })(),
           }
         : {}),
@@ -252,7 +259,7 @@ try {
       // capture expectations (digest, raster and mapping confirmation).
       const artifactId = randomUUID();
       targetId = randomUUID();
-      const sourceDigest = hash(source);
+      const sourceDigest = hash(contentFor(source));
       const pixelDigest = hash('synthetic compiler raster');
       const artifactDigest = hash(artifactBytes);
       const mapping = arMappingFingerprint(artifactId, targetId, {
@@ -308,6 +315,18 @@ try {
           [projectId],
         )
       ).rows[0].count;
+      // The no-grant invariant, checked at every capture milestone: sharing
+      // and Commerce tables must stay untouched by the whole finalization
+      // surface — initial capture, authorized replay and a new-key capture.
+      const assertNoSharingState = async (milestone) => {
+        for (const table of ['recipient_shares', 'recipient_access_sessions', 'orders']) {
+          assert.equal(
+            (await runtime.query(`SELECT count(*) FROM lumical.${table}`)).rows[0].count,
+            '0',
+            `${milestone}: lumical.${table} must stay empty`,
+          );
+        }
+      };
       const finalize = (actor, body, options = {}) => {
         const key = options.key ?? randomUUID();
         let call = api().post(`/api/v1/projects/${projectId}/finalizations`)
@@ -429,8 +448,7 @@ try {
           '1',
         );
         // Capture never creates recipient sharing or Commerce state.
-        assert.equal((await runtime.query('SELECT count(*) FROM lumical.recipient_shares')).rows[0].count, '0');
-        assert.equal((await runtime.query('SELECT count(*) FROM lumical.orders')).rows[0].count, '0');
+        await assertNoSharingState('initial capture');
       });
 
       await check('an authorized replay returns the same receipt and a new key creates a second identity', async () => {
@@ -442,11 +460,13 @@ try {
           `/api/v1/projects/${projectId}/versions/${first.versionId}`,
         );
         assert.equal(await countVersions(), '1', 'a replay must not capture a second graph');
+        await assertNoSharingState('authorized replay');
 
         const second = await finalize(owner, { reviewedProjectVersion: reviewVersion }).expect(201);
         assert.notEqual(second.body.data.versionId, first.versionId, 'DG-01: two keys, two identities');
         assert.equal(second.body.data.versionNumber, 2);
         assert.equal(await countVersions(), '2');
+        await assertNoSharingState('new-key capture');
       });
 
       await check('the version list is an owner-scoped cursor page of receipts', async () => {
@@ -602,6 +622,15 @@ try {
         assert.match(get.headers.vary ?? '', /Cookie/);
         assert.equal(get.body.length, TOTAL_BYTES);
         assert.equal(JSON.stringify(get.headers).match(/cloudinary|res\.cloudinary/), null);
+        // The full body is exactly this binding's bytes, and its stored
+        // digest is the SHA-256 of what actually came back.
+        const expected = contentFor(source);
+        assert.ok(get.body.equals(expected), 'the full answer matches the asked asset');
+        const stored = await runtime.query(
+          'SELECT content_hash FROM lumical.shareable_media_references WHERE id=$1',
+          [detail.months[0].images[0].referenceId],
+        );
+        assert.equal(stored.rows[0].content_hash, hash(get.body), 'the pinned digest matches the served bytes');
 
         const head = await api().head(path).set('Cookie', owner.cookie).expect(200);
         assert.equal(head.text ?? '', '', 'HEAD returns metadata without bytes');
@@ -611,9 +640,11 @@ try {
         assert.equal(partial.headers['content-range'], `bytes 0-9/${TOTAL_BYTES}`);
         assert.equal(partial.headers['content-length'], '10');
         assert.equal(partial.body.length, 10);
+        assert.ok(partial.body.equals(expected.subarray(0, 10)), 'the prefix is this asset’s prefix');
         const open = await api().get(path).set('Cookie', owner.cookie).set('Range', 'bytes=20-').expect(206);
         assert.equal(open.headers['content-range'], `bytes 20-41/${TOTAL_BYTES}`);
         assert.equal(open.body.length, 22);
+        assert.ok(open.body.equals(expected.subarray(20)), 'the suffix is this asset’s suffix');
         const unsatisfiable = await api().get(path).set('Cookie', owner.cookie).set('Range', 'bytes=999-').expect(416);
         assert.equal(unsatisfiable.headers['content-range'], `bytes */${TOTAL_BYTES}`);
         const multiple = await api().get(path).set('Cookie', owner.cookie).set('Range', 'bytes=0-9,20-29').expect(416);
@@ -622,10 +653,23 @@ try {
         const fresh = await api().get(path).set('Cookie', owner.cookie)
           .set('Range', 'bytes=0-9').set('If-Range', 'W/"stale"').expect(200);
         assert.equal(fresh.body.length, TOTAL_BYTES);
+        assert.ok(fresh.body.equals(expected), 'a whole answer still carries this asset’s bytes');
+
+        // Every other retained binding streams its own distinct bytes: the
+        // second displayed photo and the AR reveal are never the first one.
+        const secondPath = detail.months[0].images[1].contentPath;
+        const secondGet = await api().get(secondPath).set('Cookie', owner.cookie).expect(200);
+        assert.ok(secondGet.body.equals(contentFor(secondary)), 'the second slot serves its own asset');
+        assert.equal(secondGet.body.equals(expected), false, 'two bindings never share bytes');
 
         const revealPath = detail.ar.reveal.contentPath;
         const revealGet = await api().get(revealPath).set('Cookie', owner.cookie).expect(200);
         assert.equal(revealGet.body.length, TOTAL_BYTES);
+        assert.ok(revealGet.body.equals(contentFor(reveal)), 'the reveal serves its own asset');
+        assert.equal(revealGet.body.equals(expected), false, 'the reveal is not a displayed photo');
+        const revealPartial = await api().get(revealPath).set('Cookie', owner.cookie)
+          .set('Range', 'bytes=0-4').expect(206);
+        assert.ok(revealPartial.body.equals(contentFor(reveal).subarray(0, 5)), 'the reveal prefix matches');
 
         const referenceId = detail.months[0].images[0].referenceId;
         await api().get(path).set('Cookie', other.cookie).expect(404);

@@ -9424,8 +9424,9 @@
           },
           "position": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 4
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Zero-based slot within the Month, matching the stored position 0..3."
           },
           "crop": {
             "type": "object",

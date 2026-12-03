@@ -1155,6 +1155,7 @@ export interface components {
              * @description Retained media reference serving this slot.
              */
             referenceId: string;
+            /** @description Zero-based slot within the Month, matching the stored position 0..3. */
             position: number;
             /** @description Captured crop projection; null when uncropped. */
             crop: Record<string, never> | null;

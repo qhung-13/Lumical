@@ -77,7 +77,7 @@ export class VersionMonthImageDto {
   @ApiProperty({ type: String, format: 'uuid', description: 'Retained media reference serving this slot.' })
   referenceId: string;
 
-  @ApiProperty({ type: 'integer', minimum: 1, maximum: 4 })
+  @ApiProperty({ type: 'integer', minimum: 0, maximum: 3, description: 'Zero-based slot within the Month, matching the stored position 0..3.' })
   position: number;
 
   @ApiProperty({ description: 'Captured crop projection; null when uncropped.', nullable: true })

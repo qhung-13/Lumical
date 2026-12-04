@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { projectApi, projectDetailOptions, projectKeys, projectListOptions, projectPreviewOptions, projectSpecialDatesOptions, ProjectApiError, type ARPreview, type Project, type ProjectPreview } from './projects';
+import { projectApi, projectDetailOptions, projectKeys, projectListOptions, projectPreviewOptions, projectSpecialDatesOptions, projectVersionOptions, projectVersionPagesOptions, projectVersionsOptions, ProjectApiError, type ARPreview, type Project, type ProjectPreview } from './projects';
 
 const project: Project = { id: '11111111-1111-4111-8111-111111111111', title: 'For Mom', year: 2026, recipientName: 'Mom',
   status: 'WORKING', version: 1, stylePresetId: 'classic', baseline: { name: { vi: 'Mẫu', en: 'Design' }, layout: { version: 1, type: 'PHOTO_FOCUS', monthCount: 12, maxImagesPerMonth: 4 } },
@@ -280,5 +280,45 @@ describe('Project HTTP API and private query contract', () => {
       .rejects.toBeInstanceOf(ProjectApiError);
     const client = new QueryClient(); client.setQueryData(projectKeys.detail('actor-a', project.id), project);
     expect(client.getQueryData(projectKeys.detail('actor-b', project.id))).toBeUndefined(); client.clear();
+  });
+  it('submits the reviewed revision with the same If-Match, CSRF and idempotency contract, then lists actor-scoped versions', async () => {
+    const receipt = { versionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', projectId: project.id, versionNumber: 2,
+      sourceProjectRevision: 7, reviewedProjectVersion: 7, createdAt: '2026-12-01T10:00:00.000Z' };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response({ data: receipt }, 201))
+      .mockResolvedValueOnce(response({ data: [receipt], meta: { nextCursor: 'next-1', hasMore: true } }));
+    const api = projectApi({ csrf: () => 'csrf', fetcher });
+    expect(await api.finalize(project.id, { reviewedProjectVersion: 7 }, 'intent-key', 7)).toEqual(receipt);
+    expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/projects/${project.id}/finalizations`);
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+      headers: expect.objectContaining({ 'X-CSRF-Token': 'csrf', 'Idempotency-Key': 'intent-key', 'If-Match': '"7"', 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ reviewedProjectVersion: 7 }) });
+    expect(await api.versions(project.id, { limit: 20, cursor: 'cursor/next' })).toEqual({ data: [receipt], meta: { nextCursor: 'next-1', hasMore: true } });
+    expect(fetcher.mock.calls[1][0]).toBe(`/api/v1/projects/${project.id}/versions?cursor=cursor%2Fnext&limit=20`);
+    expect(projectKeys.versionList('owner-a', project.id, { cursor: 'x', limit: 20 })).not.toEqual(projectKeys.versionList('owner-b', project.id, { cursor: 'x', limit: 20 }));
+    expect(projectVersionsOptions('owner-a', project.id, { cursor: 'x', limit: 20 }, api).queryKey).toEqual(projectKeys.versionList('owner-a', project.id, { cursor: 'x', limit: 20 }));
+    expect(projectVersionPagesOptions('owner-a', project.id, 20, api).queryKey).not.toEqual(projectVersionPagesOptions('owner-b', project.id, 20, api).queryKey);
+  });
+  it('validates receipt identity and maps finalization conflicts without exposing response data', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response({ data: { secret: 'must not escape' } }, 201))
+      .mockResolvedValueOnce(response({ error: { code: 'VERSION_CONFLICT' } }, 412))
+      .mockResolvedValueOnce(response({ error: { code: 'IDEMPOTENCY_CONFLICT' } }, 409));
+    const api = projectApi({ csrf: () => 'csrf', fetcher });
+    await expect(api.finalize(project.id, { reviewedProjectVersion: 3 }, 'key', 3)).rejects.toMatchObject({ code: 'PROVIDER_UNAVAILABLE', status: 502 });
+    await expect(api.finalize(project.id, { reviewedProjectVersion: 3 }, 'key', 3)).rejects.toMatchObject({ code: 'VERSION_CONFLICT', status: 412 });
+    await expect(api.finalize(project.id, { reviewedProjectVersion: 3 }, 'key', 3)).rejects.toMatchObject({ code: 'IDEMPOTENCY_CONFLICT', status: 409 });
+  });
+  it('fetches durable version detail through the approved owner route and scopes detail query by actor', async () => {
+    const versionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const dto = { versionId, projectId: project.id, versionNumber: 2, sourceProjectRevision: 7, reviewedProjectVersion: 7,
+      createdAt: '2026-12-01T10:00:00.000Z', snapshotFormatVersion: 1, title: 'Family', year: 2026, recipientName: 'Ari',
+      template: { revisionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', revisionNumber: 4, name: { vi: 'Mẫu', en: 'Design' }, layout: {}, style: {}, presetId: 'classic' },
+      months: Array.from({ length: 12 }, (_, index) => ({ monthNumber: index + 1, caption: null, images: [] })), specialDates: [],
+      ar: { monthNumber: 1, target: { targetId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', artifactPath: `/api/v1/projects/${project.id}/versions/${versionId}/ar/targets/cccccccc-cccc-4ccc-8ccc-cccccccccccc/artifact` },
+        reveal: { referenceId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', mediaCategory: 'IMAGE', contentPath: `/api/v1/projects/${project.id}/versions/${versionId}/media/dddddddd-dddd-4ddd-8ddd-dddddddddddd/content`, readableText: 'Reveal' } } };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response({ data: dto })); const api = projectApi({ csrf: () => undefined, fetcher });
+    const result = await api.version(project.id, versionId);
+    expect(result.versionId).toBe(versionId); expect(result.months[0].monthNumber).toBe(1);
+    expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/projects/${project.id}/versions/${versionId}`);
+    expect(projectVersionOptions('owner-a', project.id, versionId, api).queryKey).not.toEqual(projectVersionOptions('owner-b', project.id, versionId, api).queryKey);
   });
 });

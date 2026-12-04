@@ -14,6 +14,11 @@ export type SpecialDatesRevision = operations['listProjectSpecialDates']['respon
 export type SpecialDateRevision = operations['createProjectSpecialDate']['responses'][201]['content']['application/json']['data'];
 export type ProjectPage = operations['listProjects']['responses'][200]['content']['application/json'];
 export type ProjectListQuery = NonNullable<operations['listProjects']['parameters']['query']>;
+export type FinalizationReview = operations['createProjectFinalization']['requestBody']['content']['application/json'];
+export type VersionReceipt = operations['createProjectFinalization']['responses'][201]['content']['application/json']['data'];
+export type VersionPage = import('./generated').components['schemas']['VersionListResponseDto'];
+export type VersionDetail = import('./generated').components['schemas']['VersionDetailDto'];
+export type VersionListQuery = NonNullable<operations['listProjectVersions']['parameters']['query']>;
 export type ARWrite = operations['writeProjectAR']['requestBody']['content']['application/json'];
 export type ARRevision = operations['getProjectARConfig']['responses'][200]['content']['application/json']['data'];
 export interface ARPreview {
@@ -149,6 +154,77 @@ function parseProjectPreview(value: unknown): ProjectPreview {
   if (events.some(event => !validCivilDate(event.date) || Number(event.date.slice(0, 4)) !== project.year)) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
   return data as unknown as ProjectPreview;
 }
+function validVersionReceipt(value: unknown): boolean {
+  const item = record(value);
+  return typeof item.versionId === 'string' && uuid.test(item.versionId) && typeof item.projectId === 'string' && uuid.test(item.projectId) &&
+    Number.isSafeInteger(item.versionNumber) && Number(item.versionNumber) > 0 && Number.isSafeInteger(item.sourceProjectRevision) && Number(item.sourceProjectRevision) > 0 &&
+    item.reviewedProjectVersion === item.sourceProjectRevision && typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt));
+}
+function parseVersionReceipt(value: unknown): VersionReceipt {
+  const item = record(record(value).data);
+  if (!validVersionReceipt(item)) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  const receipt = item as VersionReceipt;
+  return { versionId: receipt.versionId, projectId: receipt.projectId, versionNumber: receipt.versionNumber,
+    sourceProjectRevision: receipt.sourceProjectRevision, reviewedProjectVersion: receipt.reviewedProjectVersion, createdAt: receipt.createdAt };
+}
+function parseVersionPage(value: unknown): VersionPage {
+  const page = record(value); const meta = record(page.meta);
+  if (!Array.isArray(page.data) || !page.data.every(validVersionReceipt) ||
+      !(meta.nextCursor === null || (typeof meta.nextCursor === 'string' && meta.nextCursor.length <= 512)) || typeof meta.hasMore !== 'boolean') {
+    throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  }
+  return { data: (page.data as VersionReceipt[]).map(item => ({ versionId: item.versionId, projectId: item.projectId, versionNumber: item.versionNumber,
+    sourceProjectRevision: item.sourceProjectRevision, reviewedProjectVersion: item.reviewedProjectVersion, createdAt: item.createdAt })),
+    meta: { nextCursor: meta.nextCursor, hasMore: meta.hasMore } } as VersionPage;
+}
+function parseVersionDetail(value: unknown): VersionDetail {
+  const item = record(record(value).data);
+  if (!validVersionReceipt(item) || !Number.isSafeInteger(item.snapshotFormatVersion) || Number(item.snapshotFormatVersion) < 1 ||
+      typeof item.title !== 'string' || typeof item.year !== 'number' || !Number.isInteger(item.year) || item.year < 1 || item.year > 9999 ||
+      typeof item.recipientName !== 'string' || !Array.isArray(item.months) || item.months.length !== 12 || !Array.isArray(item.specialDates)) {
+    throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  }
+  const template = record(item.template);
+  if (typeof template.revisionId !== 'string' || !uuid.test(template.revisionId) || !Number.isSafeInteger(template.revisionNumber) ||
+      typeof template.presetId !== 'string' || template.presetId.length < 1 ||
+      (template.name !== undefined && (typeof record(template.name).vi !== 'string' || !record(template.name).vi ||
+        typeof record(template.name).en !== 'string' || !record(template.name).en))) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  const layout = record(template.layout); const style = record(template.style);
+  if (Object.keys(layout).length > 0 || Object.keys(style).length > 0) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  const months = item.months.map((raw, index) => {
+    const month = record(raw);
+    if (month.monthNumber !== index + 1 || !(month.caption === null || typeof month.caption === 'string') || !Array.isArray(month.images) || month.images.length > 4) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+    const images = month.images.map(rawImage => {
+      const image = record(rawImage);
+      const cropIsAllowed = image.crop === null || (!!image.crop && typeof image.crop === 'object' && !Array.isArray(image.crop) && Object.keys(image.crop).length === 0);
+      if (typeof image.referenceId !== 'string' || !uuid.test(image.referenceId) || !Number.isInteger(image.position) || Number(image.position) < 0 || Number(image.position) > 3 ||
+          !(image.altText === null || typeof image.altText === 'string') || !cropIsAllowed ||
+          image.contentPath !== `/api/v1/projects/${item.projectId}/versions/${item.versionId}/media/${image.referenceId}/content`) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+      return { referenceId: image.referenceId, position: image.position, crop: image.crop as VersionDetail['months'][number]['images'][number]['crop'], altText: image.altText, contentPath: image.contentPath };
+    });
+    if (images.some((image, imageIndex) => image.position !== imageIndex)) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+    return { monthNumber: month.monthNumber, caption: month.caption, images };
+  });
+  const specialDates = item.specialDates.map(raw => {
+    const event = record(raw);
+    if (typeof event.id !== 'string' || !uuid.test(event.id) || typeof event.date !== 'string' || !validCivilDate(event.date) || Number(event.date.slice(0, 4)) !== item.year ||
+        typeof event.title !== 'string' || !(event.note === null || typeof event.note === 'string')) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+    return { id: event.id, date: event.date, title: event.title, note: event.note };
+  });
+  const ar = record(item.ar); const target = record(ar.target); const reveal = record(ar.reveal);
+  if (!Number.isInteger(ar.monthNumber) || Number(ar.monthNumber) < 1 || Number(ar.monthNumber) > 12 || typeof target.targetId !== 'string' || !uuid.test(target.targetId) ||
+      target.artifactPath !== `/api/v1/projects/${item.projectId}/versions/${item.versionId}/ar/targets/${target.targetId}/artifact` ||
+      typeof reveal.referenceId !== 'string' || !uuid.test(reveal.referenceId) || !['IMAGE', 'VIDEO', 'AUDIO'].includes(String(reveal.mediaCategory)) ||
+      typeof reveal.readableText !== 'string' || reveal.contentPath !== `/api/v1/projects/${item.projectId}/versions/${item.versionId}/media/${reveal.referenceId}/content`) {
+    throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  }
+  const receipt = item as unknown as VersionReceipt;
+  return { versionId: receipt.versionId, projectId: receipt.projectId, versionNumber: receipt.versionNumber, sourceProjectRevision: receipt.sourceProjectRevision,
+    reviewedProjectVersion: receipt.reviewedProjectVersion, createdAt: receipt.createdAt, snapshotFormatVersion: Number(item.snapshotFormatVersion),
+    title: String(item.title), year: Number(item.year), recipientName: String(item.recipientName),
+    template: { revisionId: String(template.revisionId), revisionNumber: Number(template.revisionNumber), ...(template.name ? { name: template.name as { vi: string; en: string } } : {}), layout: template.layout as VersionDetail['template']['layout'], style: template.style as VersionDetail['template']['style'], presetId: String(template.presetId) },
+    months: months as VersionDetail['months'], specialDates: specialDates as VersionDetail['specialDates'], ar: { monthNumber: Number(ar.monthNumber), target: target as VersionDetail['ar']['target'], reveal: reveal as VersionDetail['ar']['reveal'] } };
+}
 function parseSpecialDateRevision(value: unknown): SpecialDateRevision {
   const data = record(record(value).data);
   const event = parseSpecialDate(data);
@@ -246,6 +322,14 @@ export function projectApi(options: ProjectApiOptions) {
     },
     detail: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}`, 'GET', value => parseProject(value, true) as ProjectDetail, signal),
     preview: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/preview`, 'GET', parseProjectPreview, signal),
+    finalize: (id: string, body: FinalizationReview, key: string, version: number) => request(`/projects/${encodeURIComponent(id)}/finalizations`, 'POST', parseVersionReceipt, undefined, body, key, version),
+    versions: (id: string, query: VersionListQuery = {}, signal?: AbortSignal) => {
+      const params = new URLSearchParams();
+      if (query.cursor) params.set('cursor', query.cursor);
+      if (query.limit !== undefined) params.set('limit', String(query.limit));
+      return request(`/projects/${encodeURIComponent(id)}/versions${params.size ? `?${params}` : ''}`, 'GET', parseVersionPage, signal);
+    },
+    version: (id: string, versionId: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}`, 'GET', parseVersionDetail, signal),
     months: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/months`, 'GET', value => {
       const data = record(record(value).data);
       if (typeof data.projectVersion !== 'number' || !Number.isSafeInteger(data.projectVersion) || data.projectVersion < 1 || !Array.isArray(data.months) || data.months.length !== 12) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
@@ -292,6 +376,10 @@ export const projectKeys = {
   specialDates: (actorId: string, id: string) => [...projectKeys.all(actorId), 'special-dates', id] as const,
   ar: (actorId: string, id: string) => [...projectKeys.all(actorId), 'ar', id] as const,
   arPreview: (actorId: string, id: string) => [...projectKeys.all(actorId), 'ar-preview', id] as const,
+  versions: (actorId: string, id: string) => [...projectKeys.all(actorId), 'versions', id] as const,
+  versionList: (actorId: string, id: string, query: VersionListQuery = {}) => [...projectKeys.versions(actorId, id), query.cursor ?? null, query.limit ?? null] as const,
+  versionPages: (actorId: string, id: string, limit = 20) => [...projectKeys.versions(actorId, id), 'pages', limit] as const,
+  versionDetail: (actorId: string, id: string, versionId: string) => [...projectKeys.versions(actorId, id), 'detail', versionId] as const,
 };
 const retryTransient = (count: number, error: Error) => error instanceof ProjectApiError && error.status >= 500 && count < 2;
 export function projectListOptions(actorId: string, query: ProjectListQuery, api: ProjectApi, enabled = true) {
@@ -302,6 +390,18 @@ export function projectDetailOptions(actorId: string, id: string, api: ProjectAp
 }
 export function projectPreviewOptions(actorId: string, id: string, api: ProjectApi) {
   return { queryKey: projectKeys.preview(actorId, id), queryFn: ({ signal }: { signal: AbortSignal }) => api.preview(id, signal), staleTime: 0, retry: retryTransient } as const;
+}
+export function projectVersionsOptions(actorId: string, id: string, query: VersionListQuery, api: ProjectApi) {
+  return { queryKey: projectKeys.versionList(actorId, id, query), queryFn: ({ signal }: { signal: AbortSignal }) => api.versions(id, query, signal), staleTime: 15_000, retry: retryTransient } as const;
+}
+export function projectVersionPagesOptions(actorId: string, id: string, limit: number, api: ProjectApi) {
+  return { queryKey: projectKeys.versionPages(actorId, id, limit), initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }: { pageParam: string | undefined; signal: AbortSignal }) => api.versions(id, { limit, ...(pageParam ? { cursor: pageParam } : {}) }, signal),
+    getNextPageParam: (lastPage: VersionPage) => lastPage.meta.hasMore ? lastPage.meta.nextCursor ?? undefined : undefined,
+    staleTime: 15_000, retry: retryTransient } as const;
+}
+export function projectVersionOptions(actorId: string, id: string, versionId: string, api: ProjectApi) {
+  return { queryKey: projectKeys.versionDetail(actorId, id, versionId), queryFn: ({ signal }: { signal: AbortSignal }) => api.version(id, versionId, signal), staleTime: 60_000, retry: retryTransient } as const;
 }
 export function projectMonthsOptions(actorId: string, id: string, api: ProjectApi) {
   return { queryKey: projectKeys.months(actorId, id), queryFn: ({ signal }: { signal: AbortSignal }) => api.months(id, signal), staleTime: 15_000, retry: retryTransient } as const;

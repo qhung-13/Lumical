@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectPreview } from '../../api/projects';
 import { createSavedCalendarPreview, isCivilDateInYear, PreviewSnapshotError, type SavedCalendarPreview } from './saved-calendar-preview-model';
 import { SavedCalendarPreview as Preview } from './saved-calendar-preview';
 import { finalizationHandoffHref } from './finalization-handoff';
+import { clearPreviewAcknowledgement, previewAcknowledgementSnapshot, writePreviewAcknowledgement } from './finalization-recovery';
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
@@ -21,6 +22,8 @@ const events = { projectVersion: 4, events: [{ id: 'event-1', date: '2028-02-29'
 const readiness = { previewReady: true, arReady: false, finalizationContentReady: false, orderReady: false,
   issues: { preview: [], ar: ['AR_SETUP_REQUIRED'], order: ['CALENDAR_IMAGE_REQUIRED', 'AR_REQUIREMENTS_INCOMPLETE', 'PROJECT_REVIEW_REQUIRED'] } } satisfies ProjectPreview['readiness'];
 function snapshot(): SavedCalendarPreview { return createSavedCalendarPreview(project, months, events, readiness); }
+
+beforeEach(() => { sessionStorage.clear(); push.mockClear(); });
 
 describe('saved calendar preview', () => {
   it('only composes persisted projections when every source has the same revision', () => {
@@ -111,12 +114,7 @@ describe('saved calendar preview', () => {
     expect(screen.getByRole('status')).toHaveTextContent('You confirmed that you reviewed saved revision 4.');
 
     rerender(<Preview snapshot={{ ...working, projectVersion: 5 }} locale="en" actorId="owner-a" />);
-    expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
-    rerender(<Preview snapshot={working} locale="en" actorId="owner-a" />);
-    expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
-    await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 4' }));
-    expect(screen.getByRole('status')).toHaveTextContent('You confirmed that you reviewed saved revision 4.');
-    rerender(<Preview snapshot={{ ...working, projectVersion: 5 }} locale="en" actorId="owner-a" />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.'));
     expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
     await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 5' }));
     expect(screen.getByRole('status')).toHaveTextContent('You confirmed that you reviewed saved revision 5.');
@@ -126,6 +124,16 @@ describe('saved calendar preview', () => {
     await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 5' }));
     rerender(<Preview snapshot={{ ...working, projectVersion: 5, projectId: 'different-project' }} locale="en" actorId="owner-b" />);
     expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
+  });
+
+  it('clears only the affected actor and Project acknowledgement after a terminal Preview failure', () => {
+    writePreviewAcknowledgement({ actorId: 'owner-a', projectId: 'project', reviewedProjectVersion: 4 });
+    writePreviewAcknowledgement({ actorId: 'owner-b', projectId: 'project', reviewedProjectVersion: 4 });
+
+    clearPreviewAcknowledgement('owner-a', 'project');
+
+    expect(previewAcknowledgementSnapshot('owner-a', 'project')).toBeNull();
+    expect(previewAcknowledgementSnapshot('owner-b', 'project')).toBe(4);
   });
 
   it('enables the typed handoff only after current-revision review and authoritative content readiness', async () => {

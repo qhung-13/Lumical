@@ -100,7 +100,8 @@ try {
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema='lumical' AND table_type='BASE TABLE' AND table_name<>'_prisma_migrations'",
               )
             ).rows[0].count,
-            '37',
+            // I11-P01 adds lumical.calendar_version_shares (one grant row per retained Version).
+            '38',
           );
           const category = await bootstrap.query(`SELECT is_nullable, column_default, udt_name FROM information_schema.columns
             WHERE table_schema='lumical' AND table_name='templates' AND column_name='category'`);

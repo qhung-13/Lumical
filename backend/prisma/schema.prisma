@@ -627,6 +627,33 @@ model RecipientShare {
   @@schema("lumical")
 }
 
+// I11-P01: the Version-only grant subject (I09-R2 §CalendarVersionShare). It
+// deliberately has no Order/Payment FK and never reads the legacy
+// Order-bound recipient_shares above. One row per retained Version is the
+// database-level "at most one current grant" rule; rotation and revocation
+// mutate that single row so a generation can never fork into two credentials.
+model CalendarVersionShare {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  versionId          String                   @unique @map("version_id") @db.Uuid
+  projectId          String                   @map("project_id") @db.Uuid
+  ownerId            String                   @map("owner_id") @db.Uuid
+  status             ShareStatus              @default(ACTIVE)
+  generation         Int                      @default(1)
+  version            Int                      @default(1)
+  credentialDigest   String?                  @unique @map("credential_digest")
+  revokedAt          DateTime?                @map("revoked_at") @db.Timestamptz(3)
+  suspendedAt        DateTime?                @map("suspended_at") @db.Timestamptz(3)
+  restoredAt         DateTime?                @map("restored_at") @db.Timestamptz(3)
+  restorationReason  String?                  @map("restoration_reason")
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  versionRef         ShareableCalendarVersion @relation(fields: [versionId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([versionId, projectId, ownerId])
+  @@index([ownerId, projectId, createdAt(sort: Desc), id(sort: Desc)], map: "calendar_version_shares_owner_idx")
+  @@map("calendar_version_shares")
+  @@schema("lumical")
+}
+
 model RecipientAccessSession {
   id             String               @id @default(uuid()) @db.Uuid
   shareId        String               @map("share_id") @db.Uuid
@@ -780,6 +807,7 @@ model ShareableCalendarVersion {
   media                  ShareableMediaReference[]
   ar                     ShareableARSnapshot?
   intents                FinalizationIntent[]
+  shares                 CalendarVersionShare[]
 
   @@unique([id, projectId, ownerId])
   @@unique([projectId, versionNumber])

@@ -17,6 +17,14 @@ export abstract class IdentityPolicy {
   abstract assertConfigured(): void;
   abstract assertOrigin(value: string | undefined): void;
 }
+/**
+ * Digest scope for Version-only share credentials (I11-P01, DG-04). Both the
+ * owner grant routes and Identity's account-enable restore mint with this same
+ * scope, so one presented credential maps to exactly one stored digest and a
+ * restore can never leave an older secret verifying.
+ */
+export const VERSION_SHARE_CREDENTIAL_KIND = 'version-share-credential';
+
 export abstract class Secrets {
   abstract random(): string;
   abstract digest(kind: string, value: string): string;

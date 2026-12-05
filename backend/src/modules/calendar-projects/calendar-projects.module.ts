@@ -29,6 +29,10 @@ import { RetainedMediaStage } from './application/retained-media-stage';
 import { VersionRepository } from './application/version-repository';
 import { GatedRetainedMediaStage } from './infrastructure/gated-retained-media-stage';
 import { PrismaVersionRepository } from './infrastructure/prisma-version-repository';
+import { OwnerVersionShares } from './application/version-shares';
+import { VersionGrantService } from './application/version-grant';
+import { VersionShareRepository } from './application/version-share-repository';
+import { PrismaVersionShare } from './infrastructure/prisma-version-share';
 
 @Module({
   imports: [DatabaseModule, IdentityModule, TemplatesModule, MediaModule],
@@ -64,6 +68,10 @@ import { PrismaVersionRepository } from './infrastructure/prisma-version-reposit
     { provide: ProjectCreationRepository, useClass: PrismaProjectCreation },
     { provide: ProjectRepository, useClass: PrismaProjectRepository },
     { provide: ReadinessRepository, useClass: PrismaReadinessRepository },
+    // I11-P01: Version-only grants — one row per Version, one current credential.
+    { provide: VersionShareRepository, useClass: PrismaVersionShare },
+    VersionGrantService,
+    OwnerVersionShares,
   ],
   exports: [CreateProject, CreateFinalization, PrepareTarget],
 })

@@ -1,6 +1,7 @@
 import { parseMediaRange, resolveMediaRange } from '../../media/application/media-range';
 import { OwnerARContent } from '../application/owner-ar-content';
 import { OwnerVersions } from '../application/owner-versions';
+import { OwnerVersionShares } from '../application/version-shares';
 import { streamPrivateMedia } from '../../media/interface/private-media-stream';
 import { BadRequestException, Body, Controller, Delete, Get, Head, HttpCode, Inject, Param, Patch, Post, Put, Query, Req, Res, applyDecorators } from '@nestjs/common';
 import { ApiBody, ApiCookieAuth, ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -11,7 +12,7 @@ import { ProjectOwnerService, type ProjectBrowserContext } from '../application/
 import { PROJECT_STATUSES, type ProjectView } from '../domain/project';
 import { ARCurrentResponseDto, ARConfigResponseDto, ARMappingConfirmationDto, ARWriteDto, EventWriteDto, MonthPatchDto, SpecialDateResponseDto, SpecialDatesResponseDto } from './personalization-dto';
 import { ARPreviewDataDto, ARPreviewResponseDto, MonthResponseDto, ProjectCreateDto, ProjectDataDto, ProjectDeleteDto, ProjectDetailDataDto, ProjectDetailResponseDto, ProjectListResponseDto, ProjectMonthsDataDto, ProjectMonthsResponseDto, ProjectPatchDto, ProjectPreviewDataDto, ProjectPreviewResponseDto, ProjectResponseDto, ErrorResponseDto } from './dto';
-import { FinalizationResponseDto, FinalizationReviewDto, VersionDetailResponseDto, VersionListResponseDto } from './version-dto';
+import { FinalizationResponseDto, FinalizationReviewDto, ShareMetadataResponseDto, ShareMutationResponseDto, VersionDetailResponseDto, VersionListResponseDto } from './version-dto';
 
 // Local copies of the identity controller's transport decorators so Project
 // mutations read the same way in the generated contract as the account command.
@@ -34,6 +35,7 @@ export class ProjectController {
     @Inject(IdentityPolicy) private readonly policy: IdentityPolicy,
     @Inject(OwnerARContent) private readonly arContent: OwnerARContent,
     @Inject(OwnerVersions) private readonly versions: OwnerVersions,
+    @Inject(OwnerVersionShares) private readonly shares: OwnerVersionShares,
   ) {}
 
   // The transport owns only request/response; every rule below belongs to an
@@ -376,6 +378,62 @@ export class ProjectController {
   @ApiResponse({ status: 200, description: 'Authorized metadata only; the body is never sent.' })
   async headVersionArtifact(@Param('id') id: string, @Param('versionId') versionId: string, @Param('targetId') targetId: string, @Req() req: Request, @Res() res: Response) {
     this.artifactResponse(req, res, await this.versions.artifact(this.id(id), this.id(versionId), this.id(targetId), this.auth(req)));
+  }
+
+  // I11-P01: the Version-only grant routes. The subject is the retained
+  // Version itself — no Order, payment or checkout couples into any of them.
+
+  @Post(':id/versions/:versionId/share') @origin() @csrf() @intent() @ApiCookieAuth() @finalizationErrors()
+  @ApiOperation({ operationId: 'createProjectVersionShare', summary: 'Issue the first current grant for a retained Version; an authorized replay returns the same delivery within the encrypted window.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 201, type: ShareMutationResponseDto, headers: { Location: { schema: { type: 'string' } }, ...etagHeader() } })
+  async createShare(@Param('id') id: string, @Param('versionId') versionId: string, @Req() req: Request, @Res() res: Response) {
+    const mutation = await this.shares.create(this.id(id), this.id(versionId), req.get('Idempotency-Key'), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Location', `/api/v1/projects/${id}/versions/${versionId}/share`);
+    res.setHeader('ETag', `"${mutation.metadata.version}"`);
+    res.vary('Cookie');
+    res.status(201).json({ data: mutation });
+  }
+
+  @Get(':id/versions/:versionId/share') @ApiCookieAuth() @readErrors()
+  @ApiOperation({ operationId: 'getProjectVersionShare', summary: 'Read the current grant metadata of a retained Version; never a credential or digest.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 200, type: ShareMetadataResponseDto, headers: etagHeader() })
+  async getShare(@Param('id') id: string, @Param('versionId') versionId: string, @Req() req: Request, @Res() res: Response) {
+    const metadata = await this.shares.read(this.id(id), this.id(versionId), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('ETag', `"${metadata.version}"`);
+    res.vary('Cookie');
+    res.status(200).json({ data: metadata });
+  }
+
+  @Post(':id/versions/:versionId/share/rotate') @HttpCode(200) @origin() @csrf() @intent() @preconditions() @ApiCookieAuth() @finalizationErrors()
+  @ApiOperation({ operationId: 'rotateProjectVersionShare', summary: 'Regenerate the grant: one new current credential, the previous generation dead atomically; a replay returns the same delivery.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 200, type: ShareMutationResponseDto, headers: etagHeader() })
+  async rotateShare(@Param('id') id: string, @Param('versionId') versionId: string, @Req() req: Request, @Res() res: Response) {
+    const mutation = await this.shares.rotate(this.id(id), this.id(versionId), req.get('If-Match'), req.get('Idempotency-Key'), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('ETag', `"${mutation.metadata.version}"`);
+    res.vary('Cookie');
+    res.status(200).json({ data: mutation });
+  }
+
+  @Delete(':id/versions/:versionId/share') @HttpCode(204) @origin() @csrf() @preconditions() @ApiCookieAuth() @finalizationErrors()
+  @ApiOperation({ operationId: 'revokeProjectVersionShare', summary: 'Revoke the current grant immediately; repeating the revocation is safe and writes nothing.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 204, headers: etagHeader() })
+  async revokeShare(@Param('id') id: string, @Param('versionId') versionId: string, @Req() req: Request, @Res() res: Response) {
+    const result = await this.shares.revoke(this.id(id), this.id(versionId), req.get('If-Match'), this.auth(req));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('ETag', `"${result.version}"`);
+    res.vary('Cookie');
+    res.status(204).send();
   }
 
   private artifactResponse(req: Request, res: Response, bytes: Uint8Array) {

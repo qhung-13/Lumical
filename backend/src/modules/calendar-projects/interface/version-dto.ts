@@ -177,3 +177,47 @@ export class VersionDetailDto extends VersionReceiptDto {
 export class VersionDetailResponseDto {
   @ApiProperty({ type: VersionDetailDto }) data: VersionDetailDto;
 }
+
+/**
+ * I11-P01 share DTOs. The projection is scrubbed exactly like the version
+ * reads: a grant is described by state and counters only — never the raw
+ * secret, never its one-way digest (API contract §16 ShareMetadata).
+ */
+export class ShareMetadataDto {
+  @ApiProperty({ enum: ['ACTIVE', 'REVOKED', 'SUSPENDED'] })
+  status: 'ACTIVE' | 'REVOKED' | 'SUSPENDED';
+
+  @ApiProperty({ type: 'integer', minimum: 1, description: 'Credential generation; every rotate or restore advances it and kills the previous secret.' })
+  generation: number;
+
+  @ApiProperty({ type: 'integer', minimum: 1, description: 'Row version carried as the ETag and required back as If-Match.' })
+  version: number;
+
+  @ApiProperty({ type: 'string', format: 'date-time' })
+  createdAt: string;
+
+  @ApiProperty({ type: 'string', format: 'date-time', required: false })
+  revokedAt?: string;
+
+  @ApiProperty({ type: 'string', format: 'date-time', required: false, description: 'Set by an audited account-enable restore; that restore never redelivers a secret — rotate to issue a fresh link.' })
+  restoredAt?: string;
+}
+
+export class ShareMutationDto {
+  @ApiProperty({ type: ShareMetadataDto })
+  metadata: ShareMetadataDto;
+
+  @ApiProperty({ enum: ['SECRET_DELIVERED', 'SECRET_EXPIRED'], description: 'SECRET_EXPIRED replays the same metadata after the 24-hour encrypted window without ever rotating a credential.' })
+  delivery: 'SECRET_DELIVERED' | 'SECRET_EXPIRED';
+
+  @ApiProperty({ type: String, nullable: true, description: 'Link carrying the raw secret in the URL fragment; null once the replay window closed.' })
+  shareUrl: string | null;
+}
+
+export class ShareMetadataResponseDto {
+  @ApiProperty({ type: ShareMetadataDto }) data: ShareMetadataDto;
+}
+
+export class ShareMutationResponseDto {
+  @ApiProperty({ type: ShareMutationDto }) data: ShareMutationDto;
+}

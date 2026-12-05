@@ -126,6 +126,24 @@ trạng thái **Pending** cho đến khi reviewer độc lập (không phải ME
 của preparation path; P06 coordinator MEMBER_4 hoặc LEAD đủ điều kiện) tự quan sát và
 ký từng dòng. Không có dòng `_pending_` nào trong record V10 được điền từ file này.
 
+## 7. Re-verification sau khi `dev` tiến thêm (2026-12-05, `9a84e91`)
+
+Sau khi #77 (owner version reads) và #78 (finalization confirmation) merge vào `dev`,
+harness được chạy lại trên đúng `dev` head `9a84e91` để loại trừ regression:
+
+```
+$ pnpm install --frozen-lockfile --ignore-scripts   # PASS, 1066 packages, 2.8 s
+$ pnpm --dir backend run test:readiness-acceptance
+PASS P06-01 (6714 ms) … PASS P06-07 (10889 ms) … PASS V12 (29 ms)
+RESULT: 8/8 proof cases passed. V08 PARTIAL, V12 automated checks PASS,
+        V10/T16-T17 NOT EXECUTED. I08-P06 remains BLOCKED for acceptance.
+```
+
+Không có case nào đổi hành vi so với lần chạy tại `72739f8`; readiness sau
+confirmation vẫn `arReady: true`, `orderReady: false`. Lần chạy này **không** thay
+đổi bản chất: vẫn là automated rerun, không phải V10 human execution, và không
+được dùng để ký record.
+
 ---
 
 ## Appendix — đầu ra thô trích từ lần chạy

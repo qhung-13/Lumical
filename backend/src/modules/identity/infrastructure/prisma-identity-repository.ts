@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { IdentityRepository } from '../application/ports';
+import { IdentityRepository, Secrets, VERSION_SHARE_CREDENTIAL_KIND } from '../application/ports';
 import type { Account, AccountSession, AccountStatus } from '../domain/identity';
 import { IDLE_MS, ABSOLUTE_MS } from '../domain/identity';
 import { PrismaDatabase } from '../../../platform/database/infrastructure/prisma-database';
@@ -10,7 +10,8 @@ import { Transactions, type TransactionContext } from '../../../platform/databas
 @Injectable()
 export class PrismaIdentityRepository extends IdentityRepository {
   constructor(@Inject(DatabaseAvailability) private readonly database: PrismaDatabase,
-    @Inject(Transactions) private readonly transactions: PrismaTransactions) { super(); }
+    @Inject(Transactions) private readonly transactions: PrismaTransactions,
+    @Inject(Secrets) private readonly secrets: Secrets) { super(); }
   private client(context: TransactionContext) { return this.transactions.clientFor(context); }
   accountByEmail(email: string, context?: TransactionContext) {
     return (context ? this.client(context) : this.database.client).user.findUnique({ where: { normalizedEmail: email } });
@@ -63,10 +64,31 @@ export class PrismaIdentityRepository extends IdentityRepository {
       // Security suspension only: no recipient exchange, publication or delivery feature.
       await client.recipientShare.updateMany({ where: { status: 'ACTIVE', order: { ownerId: id } },
         data: { status: 'SUSPENDED', suspendedAt: now, version: { increment: 1 } } });
+      // I11-P01: Version-only grants suspend with the same account authority
+      // and the same transaction as the session revoke above.
+      await client.calendarVersionShare.updateMany({ where: { ownerId: id, status: 'ACTIVE' },
+        data: { status: 'SUSPENDED', suspendedAt: now, version: { increment: 1 } } });
     } else if (restoreShares) {
       await client.recipientShare.updateMany({ where: { status: 'SUSPENDED', revokedAt: null, credentialDigest: { not: null },
         order: { ownerId: id, paymentSettlement_order: { isNot: null } } },
         data: { status: 'ACTIVE', restoredAt: now, restorationReason: reason, version: { increment: 1 } } });
+      // I11-P01 (DG-04 Q1-A): an eligible Version grant resumes with a FRESH
+      // credential of the next generation. The previous secret is never
+      // redelivered here — no delivery channel exists on an account-enable —
+      // so an older generation can never verify again; revoked rows are
+      // excluded by the filter and stay terminal (AC3).
+      const eligible = await client.calendarVersionShare.findMany({
+        where: { ownerId: id, status: 'SUSPENDED', revokedAt: null, credentialDigest: { not: null } },
+        select: { id: true },
+      });
+      for (const share of eligible) {
+        const digest = this.secrets.digest(VERSION_SHARE_CREDENTIAL_KIND, this.secrets.random());
+        await client.calendarVersionShare.updateMany({
+          where: { id: share.id, status: 'SUSPENDED', revokedAt: null },
+          data: { status: 'ACTIVE', generation: { increment: 1 }, version: { increment: 1 },
+            credentialDigest: digest, restoredAt: now, restorationReason: reason },
+        });
+      }
     }
     return { id: user.id, status: user.status, version: user.version };
   }

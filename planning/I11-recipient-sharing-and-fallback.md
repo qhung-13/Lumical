@@ -1,18 +1,10 @@
-# I11 — Recipient Sharing + Fallback
+# I11 — Recipient Sharing & Fallback
 
-## Summary
-
-Paid immutable version, one owner grant/current generation and anonymous access.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M3 — Order & Recipient Experience
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,91 +12,73 @@ MEMBER_3
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-LEAD, MEMBER_2, MEMBER_4. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+LEAD, MEMBER_2, MEMBER_4. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Owner cấp một Share Grant cho đúng immutable Finalized Version; recipient read-only session, safe projection và version-bound private delivery/fallback.
+
+## Explicit Exclusions
+
+Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
 ## Dependencies
 
-- Hard dependencies: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Soft/helpful dependencies: None beyond the hard gates.
-- Blocked by: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md) until their acceptance artifacts are available.
-- Blocks: [I12](I12-ar-signature-experience.md) (direct roadmap consumers).
-- Can run in parallel with: [I13](I13-admin-orders-demo-fulfillment.md) after payment acceptance; independent Sharing frontend slices follow reviewed grant/recipient DTOs. [I12](I12-ar-signature-experience.md) waits for accepted paid-recipient access.
+- Hard dependencies / acceptance admission: [I09-R2](I09-R2-independent-finalization.md); [I06](I06-private-media-pipeline.md); [I02](I02-identity-and-sessions.md); [I08](I08-preview-and-readiness-and-target-preparation.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-The authoritative dependency row is **I10, I09, I06** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+## Expected API and DB Impact
 
-## Authority References
+Proposed CalendarVersionShare/CalendarVersionRecipientSession additive persistence; version-scoped owner share routes, recipient exchange/projection/artifact/media routes. Không dùng recipient_shares Order tables làm Core authority.
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [BUSINESS_RULES](../docs/BUSINESS_RULES.md)
-- [ARCHITECTURE](../docs/ARCHITECTURE.md)
-- [DATABASE](../docs/DATABASE.md)
-- [API_CONTRACT](../docs/API_CONTRACT.md)
-- [BACKEND_STANDARDS](../docs/BACKEND_STANDARDS.md)
-- [FRONTEND_STANDARDS](../docs/FRONTEND_STANDARDS.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
-- [ADR-003-authentication-session-model](../docs/adr/ADR-003-authentication-session-model.md)
-- [ADR-005-ar-provider-boundary](../docs/adr/ADR-005-ar-provider-boundary.md)
+## Task Disposition and Traceability
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I11-recipient-sharing-and-fallback.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-## Goal
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I11-P01 | MODIFY | P0 | LEAD | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I11-P02 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I11-P03 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I11-P04 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I11-P05 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I11-P06 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-Paid immutable version, one owner grant/current generation and anonymous access. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Create/rotate/revoke.
-- fragment exchange/recipient cookie.
-- safe projection/media/fallback.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Mutable draft share, contributor privileges, scan analytics.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Share one paid immutable Order version; one current credential generation, no automatic share expiry. Separate 24h recipient lease is not share expiry. Fragment credential exchange, keyed digests and bounded encrypted raw-response replay. Every access rechecks generation/active owner; no account/Order/contact/payment/provider fields.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i11-p01"></a>
 
-### I11-P01 — Paid-version grant and generation security
+### I11-P01 — Finalized-version grant and generation security
 
-- Owner: LEAD
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md) Inherited item hard gates: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: LEAD. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own the recipient access authority before UI/AR expansion.
+**Objective, scope và implementation deliverables:** Create/get/rotate/revoke trên version ID; credential digest/generation và idempotent secret replay; port với Identity suspension/restore.
 
-**Scope:** Eligibility, first grant/rotate/revoke, generation/version, keyed secret digest and 24h encrypted idempotent secret replay.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Sharing domain/application/repositories and owner REST interface. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** First grant rejects unpaid/archived source; existing archive grants continue. Never expose digest/secret in metadata/Admin.
+**Testing requirements:** PostgreSQL grant/rotate/revoke/disable races; secret replay TTL qua DG-04.
 
 **Acceptance criteria:**
 
-- [ ] One current generation survives concurrent mutations.
-- [ ] Raw secret appears only in intended bounded delivery.
-- [ ] Paid snapshot and active-owner gates apply.
+- [ ] Owner active + accepted immutable version mới cấp grant, không paid Order.
+- [ ] At most one current grant/version; rotate/revoke atomic; V1/V2 độc lập.
+- [ ] Archived first grant denied; eligible audited restore không phục hồi revoked credential.
 
-**Tests required:** T15 real-DB generation/race/expiry/replay and API first-grant/archive tests.
+**Explicit exclusions:** Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
-**Out of scope:** Mutable draft publication or P2 invitations.
+**Integration risks / review focus:** Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** INV-12 and secret lifecycle.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -112,31 +86,29 @@ Share one paid immutable Order version; one current credential generation, no au
 
 ### I11-P02 — Anonymous fragment exchange and recipient lease
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I11-P01](I11-recipient-sharing-and-fallback.md#i11-p01) Inherited item hard gates: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Can run in parallel with: [I11-P04](I11-recipient-sharing-and-fallback.md#i11-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I11-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Establish a principal separate from account identity.
+**Objective, scope và implementation deliverables:** Fragment exchange, rate limits/Origin, separate recipient HttpOnly cookie/CSRF và generation/version-bound expiring lease.
 
-**Scope:** Origin/rate-limited credential exchange, separate HttpOnly cookie/CSRF, 24h lease and safe invalid-access shape.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Sharing recipient interface and lease application/infrastructure. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Check current generation/owner at exchange and every later use; underlying share remains reusable after technical lease expiry.
+**Testing requirements:** HTTP cookie/Origin/CSRF/rate-limit/redaction và exchange-vs-rotate race.
 
 **Acceptance criteria:**
 
-- [ ] Recipient lease cannot authorize owner/Admin actions.
-- [ ] Invalid access discloses no owner/Order facts.
-- [ ] Expired lease may re-exchange a still-valid original share.
+- [ ] Credential không log, SSR serialize hoặc localStorage; fragment xóa sau exchange.
+- [ ] Invalid/expired/revoked/suspended exchange fail safe không tiết lộ object.
+- [ ] Recipient lease không authorize account/Admin/write; expiry defaults reviewed DG-04.
 
-**Tests required:** API cookie/origin/expiry/generation and principal-confusion tests.
+**Explicit exclusions:** Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
-**Out of scope:** Recipient registration or persisted browser bearer token.
+**Integration risks / review focus:** Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Separate security context and lease/share distinction.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -144,31 +116,29 @@ Share one paid immutable Order version; one current credential generation, no au
 
 ### I11-P03 — Immutable recipient projection and scoped delivery
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I11-P02](I11-recipient-sharing-and-fallback.md#i11-p02) Inherited item hard gates: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Can run in parallel with: [I11-P04](I11-recipient-sharing-and-fallback.md#i11-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I11-P01, I11-P02. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Expose only the authorized version and fallback.
+**Objective, scope và implementation deliverables:** Read-only twelve-month DTO, pinned dates/images/messages/target/reveal qua authorized GET/HEAD/Range.
 
-**Scope:** Twelve-Month recipient DTO, included dates/messages, pinned target/media paths and per-request stream/range access.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Sharing query projection with Orders/Media/AR public ports. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No live Project joins, public provider URL or frontend image-optimizer cache; fail closed on unavailable pinned content.
+**Testing requirements:** Runtime forbidden-field serialization; two-owner/two-version/range/cache tests.
 
 **Acceptance criteria:**
 
-- [ ] Recipient contains no account/Order/contact/price/payment keys.
-- [ ] Every GET/HEAD/range checks lease/generation/active owner.
-- [ ] Fallback returns exactly the same meaningful authorized reveal.
+- [ ] Projection chỉ đúng granted version, không owner account/contact/Order/Payment/unrelated media.
+- [ ] Mọi subsequent byte/artifact request recheck owner/generation/expiry/version trước stream.
+- [ ] No-store/no-referrer/no public CDN URL; unavailable media không dùng current Project substitute.
 
-**Tests required:** T14–T17 real-DB/API projection, cross-reference, range/revoke and unavailable cases.
+**Explicit exclusions:** Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
-**Out of scope:** Global target lookup or unrelated uploaded assets.
+**Integration risks / review focus:** Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** INV-04/08 and private no-store.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -176,31 +146,29 @@ Share one paid immutable Order version; one current credential generation, no au
 
 ### I11-P04 — Owner share controls and forwarding explanation
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I11-P01](I11-recipient-sharing-and-fallback.md#i11-p01) Inherited item hard gates: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Can run in parallel with: [I11-P02](I11-recipient-sharing-and-fallback.md#i11-p02); [I11-P03](I11-recipient-sharing-and-fallback.md#i11-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I11-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Make sharing deliberate and controllable.
+**Objective, scope và implementation deliverables:** Chọn Finalized Version; create/copy/revoke/rotate, metadata active/revoked và forwarding warning.
 
-**Scope:** Paid Order share-readiness, create/copy/revoke/rotate, forwarding warning and SECRET_EXPIRED recovery.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend Sharing owner feature and Order composition. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Explicit rotation only after owner action; do not fetch/recover secrets through metadata reads.
+**Testing requirements:** Component contract/state tests, two-version owner journey và keyboard/localization.
 
 **Acceptance criteria:**
 
-- [ ] Owner understands forwarding grants access.
-- [ ] Unpaid/first-archived grant is unavailable.
-- [ ] Expired replay shows metadata and an explicit recovery action.
+- [ ] UI hiển thị version identity/source revision, không paid Order readiness.
+- [ ] V2 không thay V1 grant hoặc silently select latest version.
+- [ ] Pending/error/replay/expired secret states recover mà không expose secret ở read DTO.
 
-**Tests required:** Component grant/confirm/conflict/replay-state tests and owner browser flow.
+**Explicit exclusions:** Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
-**Out of scope:** Account-wide publication or background secret regeneration.
+**Integration risks / review focus:** Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Consent and accurate grant state.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -208,31 +176,29 @@ Share one paid immutable Order version; one current credential generation, no au
 
 ### I11-P05 — Recipient exchange and camera-free experience
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I11-P03](I11-recipient-sharing-and-fallback.md#i11-p03) Inherited item hard gates: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I11-P02, I11-P03. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Give anonymous recipients a private usable fallback.
+**Objective, scope và implementation deliverables:** Safe exchange shell, fragment removal, twelve-month readable view và accessible pinned reveal/fallback.
 
-**Scope:** Fragment extraction/redacted exchange and removal, no-referrer/no-store shell, twelve-Month view and accessible reveal media/text.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend Recipient/Sharing feature and scoped Media composition. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No logging/analytics/localStorage of link; handle revoked/rotated/unsupported/unavailable honestly; scanner comes in I12.
+**Testing requirements:** Recipient E2E/fallback negatives, accessible media controls và cache/redaction assertions.
 
 **Acceptance criteria:**
 
-- [ ] Credential fragment is removed after exchange.
-- [ ] Accessible text and captions/transcripts match ordered reveal.
-- [ ] Revocation/error stops new private fetches.
+- [ ] Không cần recipient account; chỉ quyền read-only từ valid grant.
+- [ ] Same authorized image/message hoặc video/caption hoặc audio/transcript có khi camera denied/unsupported.
+- [ ] Revoked/rotated/disabled/unavailable có safe feedback, không stale private cache.
 
-**Tests required:** Component fragment/error/media tests and anonymous browser fallback/revoke flow.
+**Explicit exclusions:** Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
-**Out of scope:** Final recognition scanner or reaction analytics.
+**Integration risks / review focus:** Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Minimal disclosure and accessible fallback.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -240,53 +206,58 @@ Share one paid immutable Order version; one current credential generation, no au
 
 ### I11-P06 — Sharing concurrency and privacy acceptance
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I11-P01](I11-recipient-sharing-and-fallback.md#i11-p01); [I11-P02](I11-recipient-sharing-and-fallback.md#i11-p02); [I11-P03](I11-recipient-sharing-and-fallback.md#i11-p03); [I11-P04](I11-recipient-sharing-and-fallback.md#i11-p04); [I11-P05](I11-recipient-sharing-and-fallback.md#i11-p05) Inherited item hard gates: [I10](I10-paypal-sandbox-payment.md); [I09](I09-order-snapshot-and-checkout.md); [I06](I06-private-media-pipeline.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I11-P01, I11-P02, I11-P03, I11-P04, I11-P05. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Prove forwarding/revocation semantics on real version access.
+**Objective, scope và implementation deliverables:** Cross-version grants, concurrent changes, disabled owner/eligible restore, archived continuity và privacy.
 
-**Scope:** Concurrent rotation/revoke, disabled owner, archive continuity, lease expiry/re-exchange and denied serialization keys.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Sharing DB/API/E2E and safe review evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Use two owners/versions and retained historical assets; MEMBER_3/LEAD fix their respective boundaries.
+**Testing requirements:** Real PostgreSQL barriers + API serialization + browser session isolation, không Payment fixtures làm prerequisite.
 
 **Acceptance criteria:**
 
-- [ ] Only latest generation grants access.
-- [ ] Old leases fail AR artifact/media/fallback subsequent requests.
-- [ ] Account and Order private facts never appear.
+- [ ] Rotate/revoke/exchange race cho một current generation và request kế tiếp bị deny.
+- [ ] V1/G1 stable sau V2/G2 và Project edits; G2 revoke không đổi G1.
+- [ ] GET/HEAD/Range + no unrelated fields + expired lease và revoked restore cases pass.
 
-**Tests required:** T14–T17/T22/T24 and PostgreSQL races plus static gates.
+**Explicit exclusions:** Payment prerequisite; paid/unpaid Order entitlement; mutable draft sharing; account/contact/Order/Payment projection; contribution/analytics.
 
-**Out of scope:** Synthetic access alone as final genuine AR evidence.
+**Integration risks / review focus:** Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Access-first denial and irreversible history.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 security/grant use cases merge first; P02 exchange/lease follows. P03 scoped version delivery then supports P05 recipient UI; P04 owner controls follows grant API. P06 races/privacy validate all before [I12](I12-ar-signature-experience.md) integration.
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+## Testing Requirements
 
-## Ixx Acceptance Criteria
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Unit/domain, disposable PostgreSQL atomicity/concurrency/blank+upgrade, runtime API projection/preconditions và owner UI; I02/I05/I06 regression. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-- [ ] Unpaid cannot share; revoked/rotated/disabled access fails; archived existing share continuity; no Order/contact/account leak.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+## Acceptance Criteria
 
-## Demo Evidence
+- [ ] Owner active tạo grant cho đúng Finalized Version, không Order/Payment; mỗi version tối đa một current grant.
+- [ ] Fragment credential exchange tạo separate HttpOnly recipient lease; safe invalid/expired access, Origin/CSRF/rate limit và redaction được kiểm tra.
+- [ ] Mỗi GET/HEAD/Range của projection/target/media/fallback recheck owner active, generation, lease expiry và version scope; revoke/rotate/disable chặn request tiếp theo.
+- [ ] V1/G1 giữ nguyên sau V2/G2; revoke/rotate G2 không đổi G1; Recipient không có write/account/Admin authority hoặc unrelated private fields.
+- [ ] Archived chặn first grant, cho manage existing grants; account enable chỉ restore eligible grants qua reviewed audited policy, không resurrect revoked code.
+- [ ] Camera-free fallback cùng pinned content; unavailable media trả lỗi trung thực. Tests không cần PayPal configuration.
 
-Grant explicitly after verified payment, exchange fragment into recipient cookie, view twelve Months and the same meaningful camera-free reveal, revoke/rotate and show later content/range denial without private Order leakage.
+## Integration Risks
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+Rotate/revoke/exchange races; restore resurrect revoked credential; session lẫn account authority; signed URL sống ngoài grant; V2 remap V1. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-## Risks / Watch-outs
+## Integration and Merge Order
 
-First grant needs a Working source Project, while existing grant rotation/revocation stays permitted when Archived. Expired secret replay must return metadata/SECRET_EXPIRED, never silently rotate. Already-downloaded pixels cannot be revoked, but every later request must deny old access.
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

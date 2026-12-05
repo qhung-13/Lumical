@@ -41,15 +41,19 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
     return client.mediaAsset.findUnique({ where: { id } });
   }
   private async refs(client: Prisma.TransactionClient, id: string) {
-    const [months, ar, history, jobs] = await Promise.all([
+    const [months, ar, orders, versions, jobs] = await Promise.all([
       client.projectMonthMedia.count({ where: { assetId: id } }),
       client.projectARExperience.count({ where: { revealAssetId: id } }),
       client.orderMediaReference.count({ where: { assetId: id } }),
+      client.shareableMediaReference.findFirst({
+        where: { assetId: id },
+        select: { id: true },
+      }),
       client.jobRecord.count({
         where: { objectId: id, kind: { not: kind }, condition: active },
       }),
     ]);
-    return { current: months + ar, history, jobs };
+    return { current: months + ar, history: orders > 0 || versions !== null, jobs };
   }
   private async enqueue(
     client: Prisma.TransactionClient,
@@ -115,6 +119,7 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
       AND NOT EXISTS (SELECT 1 FROM lumical.project_month_media r WHERE r.asset_id=m.id)
       AND NOT EXISTS (SELECT 1 FROM lumical.project_ar_experiences r WHERE r.reveal_asset_id=m.id)
       AND NOT EXISTS (SELECT 1 FROM lumical.order_media_references r WHERE r.asset_id=m.id)
+      AND NOT EXISTS (SELECT 1 FROM lumical.shareable_media_references r WHERE r.asset_id=m.id)
       AND NOT EXISTS (SELECT 1 FROM lumical.job_records j WHERE j.object_id=m.id AND
         (j.kind='MEDIA_DELETE' OR j.condition NOT IN ('COMPLETED','FAILED','CANCELLED')))
       ORDER BY m.created_at,m.id LIMIT ${limit}`,
@@ -136,8 +141,8 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
       });
   }
   async claim(now: Date): Promise<CleanupClaim | null> {
-    return this.atomic(async (client) => {
-      const jobs = await client.jobRecord.findMany({
+    const jobs = await this.atomic((client) =>
+      client.jobRecord.findMany({
         where: {
           kind,
           dueAt: { lte: now },
@@ -148,14 +153,18 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
         },
         orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
         take: 20,
-      });
-      for (const job of jobs) {
+      }),
+    );
+    // Never hold two cleanup asset locks in scheduling order while capture
+    // and attachment acquire multiple assets in database ID order.
+    for (const job of jobs) {
+      const claim = await this.atomic(async (client) => {
         const asset = await this.lock(client, job.objectId);
-        if (!asset) continue;
+        if (!asset) return null;
         const fresh = await client.jobRecord.findUniqueOrThrow({
           where: { id: job.id },
         });
-        if (fresh.dueAt > now) continue;
+        if (fresh.dueAt > now) return null;
         if (
           fresh.condition !== 'PENDING' &&
           !(
@@ -164,7 +173,9 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
             fresh.leaseUntil <= now
           )
         )
-          continue;
+          return null;
+        const refs = await this.refs(client, asset.id);
+        if (refs.current || refs.history || refs.jobs) return null;
         if (fresh.attempts >= 5) {
           await client.jobRecord.update({
             where: { id: job.id },
@@ -175,10 +186,8 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
               safeErrorCode: 'RETRY_EXHAUSTED',
             },
           });
-          continue;
+          return null;
         }
-        const refs = await this.refs(client, asset.id);
-        if (refs.current || refs.history || refs.jobs) continue;
         const token = randomUUID();
         await client.jobRecord.update({
           where: { id: job.id },
@@ -210,22 +219,49 @@ export class PrismaMediaCleanup extends MediaCleanupRepository {
               : null,
           },
         };
-      }
-      return null;
+      });
+      if (claim) return claim;
+    }
+    return null;
+  }
+
+  async canPurge(claim: CleanupClaim, now: Date): Promise<boolean> {
+    return this.atomic(async (client) => {
+      const asset = await this.lock(client, claim.target.binding.assetId);
+      if (!asset) return false;
+      const job = await client.jobRecord.findUnique({ where: { id: claim.id } });
+      if (
+        job?.kind !== kind ||
+        job.objectId !== asset.id ||
+        job.condition !== 'RUNNING' ||
+        job.claimedBy !== claim.token ||
+        !job.leaseUntil ||
+        job.leaseUntil <= now
+      ) return false;
+      const refs = await this.refs(client, asset.id);
+      return !refs.current && !refs.history && !refs.jobs;
     });
   }
+
   async finish(
     claim: CleanupClaim,
     result: CleanupOutcome,
     now: Date,
   ) {
     await this.atomic(async (client) => {
-      await this.lock(client, claim.target.binding.assetId);
+      const asset = await this.lock(client, claim.target.binding.assetId);
+      if (!asset) return;
       const job = await client.jobRecord.findUnique({
         where: { id: claim.id },
       });
-      if (!job || job.claimedBy !== claim.token || job.condition !== 'RUNNING')
-        return;
+      if (
+        job?.kind !== kind ||
+        job.objectId !== asset.id ||
+        job.claimedBy !== claim.token ||
+        job.condition !== 'RUNNING'
+      ) return;
+      const refs = await this.refs(client, asset.id);
+      if (refs.current || refs.history || refs.jobs) return;
       const retry = result === 'RETRY' && job.attempts < 5;
       const condition = result === 'DELETED' ? 'COMPLETED' : retry ? 'PENDING' : 'FAILED';
       await client.jobRecord.update({

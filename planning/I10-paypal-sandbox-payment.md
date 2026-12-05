@@ -1,3 +1,41 @@
+# I10 — Deferred PayPal Sandbox
+
+Revision 2026-11-23. Current priority: **P1**. Current item status: **DEFERRED**. Không implementation/completion claim. Scope deferral đã được Project Lead xác nhận; không cần xin lại approval để bỏ khỏi Core gate.
+
+## Current Scope and Dependency Applicability
+
+Primary Owner: **LEAD**. Reviewer: **LEAD**, independent teammate cho LEAD-owned work. Supporting Members và per-task owners giữ nguyên như original body bên dưới.
+
+Objective/deliverables/exclusions/testing/acceptance/integration risks/DoD của original workstream vẫn giữ nguyên cho future P1 acceptance. Current DEFERRED status và priority ở banner/table này supersede TODO/P0/required-supporting hoặc câu xin scope deferral trong original body. Không xóa hoặc hạ technical acceptance.
+
+Hard dependencies khi re-admit: original I09 Commerce acceptance. Soft dependencies: reviewed DTO fixtures và test preparation chỉ khi có capacity, không lấy Core capacity. Không có outgoing hard dependency từ workstream này vào I11/I12/I19/I20.
+
+Expected API/DB impact: PaymentGateway/attempt/settlement/operation/inbox/jobs và sandbox REST/return/status/webhook. Không schema/migration change trong planning này. Existing Commerce tables/constraints vẫn bảo toàn.
+
+**Core acceptance:** không cần genuine PayPal settlement cho Core; future I10 acceptance vẫn cần genuine backend-verified sandbox evidence.
+
+## Task Disposition
+
+| Task | Disposition | Priority | Owner |
+| --- | --- | --- | --- |
+| I10-P01 | DEFER | P1 | LEAD |
+| I10-P02 | DEFER | P1 | LEAD |
+| I10-P03 | DEFER | P1 | MEMBER_3 |
+| I10-P04 | DEFER | P1 | MEMBER_4 |
+| I10-P05 | DEFER | P1 | MEMBER_2 |
+| I10-P06 | DEFER | P1 | MEMBER_4 |
+| I10-P07 | DEFER | P1 | LEAD |
+
+
+## Preserved Original Plan
+
+Nội dung dưới là retained backlog specification, không current scheduling authority. Exact pre-edit bytes có trong [R04 history](history/R04-before-I08-I20-replanning/I10-paypal-sandbox-payment.md). Links trong body vẫn resolve ở original directory. Đọc original task Status như historical value; current statuses tất cả DEFERRED theo table trên.
+
+---
+
+<details>
+<summary>Original backlog scope, task bodies and acceptance</summary>
+
 # I10 — PayPal Sandbox Payment
 
 ## Summary
@@ -321,3 +359,5 @@ Use safe synthetic content and redacted evidence. Fake adapters accelerate deter
 External success before process crash/local commit must recover by provider status, never fresh blind capture. Webhook intake needs trusted signature/environment and durable deduplication before acknowledgment. Genuine sandbox setup/outage can block acceptance.
 
 Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+
+</details>

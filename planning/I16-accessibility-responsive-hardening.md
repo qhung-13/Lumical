@@ -1,18 +1,10 @@
-# I16 — Accessibility / Responsive Hardening
+# I16 — Accessibility & Responsive Hardening
 
-## Summary
-
-Complete Design System common gate across real integrated views.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M4 — Product Completion
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,119 +12,102 @@ MEMBER_4
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-MEMBER_2, MEMBER_3, LEAD. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+MEMBER_2, MEMBER_3, LEAD. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Consolidate keyboard, semantics/focus, forms/feedback, 320px, 200% zoom, contrast, reduced motion và camera alternatives trên integrated Core.
+
+## Explicit Exclusions
+
+Không claim certification từ axe; Commerce remediation thuộc P1; không bỏ manual screen-reader/actual zoom evidence.
 
 ## Dependencies
 
-- Hard dependencies: [I15](I15-vi-en-theme-hardening.md)
-- Soft/helpful dependencies: None beyond the hard gates.
-- Blocked by: [I15](I15-vi-en-theme-hardening.md) until their acceptance artifacts are available.
-- Blocks: [I17](I17-p1-recovery-notifications.md), [I19](I19-final-e2e-security-demo-hardening.md) (direct roadmap consumers).
-- Can run in parallel with: Keyboard/reflow checks and fixes accompany earlier slices; consolidated acceptance starts after [I15](I15-vi-en-theme-hardening.md) and combines independently owned product/recipient/Admin corrections.
+- Hard dependencies / acceptance admission: [I15](I15-vi-en-theme-hardening.md); [I12](I12-ar-signature-experience.md); [I14](I14-account-views.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-The authoritative dependency row is **I15** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+## Expected API and DB Impact
 
-## Authority References
+UI/semantic/interaction changes dự kiến; không schema/business rule. Error/focus contracts phải nhất quán với API.
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [DESIGN_SYSTEM](../docs/DESIGN_SYSTEM.md)
-- [PRODUCT_SCOPE](../docs/PRODUCT_SCOPE.md)
-- [FRONTEND_STANDARDS](../docs/FRONTEND_STANDARDS.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
-- [DEV_WORKFLOW](../docs/DEV_WORKFLOW.md)
+## Task Disposition and Traceability
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I16-accessibility-responsive-hardening.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-## Goal
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I16-P01 | MODIFY | P0 | MEMBER_4 | Core accessibility giữ P0; Commerce portion DEFER P1. |
+| I16-P02 | MODIFY | P0 | MEMBER_2 | Core accessibility giữ P0; Commerce portion DEFER P1. |
+| I16-P03 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I16-P04 | MODIFY | P0 | MEMBER_4 | Core accessibility giữ P0; Commerce portion DEFER P1. |
+| I16-P05 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-Complete Design System common gate across real integrated views. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- axe results.
-- manual keyboard/screen-reader/zoom/mobile evidence.
-- visual baselines.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Claiming certification from automated test alone.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Design System WCAG 2.2 AA target; manual keyboard/screen reader complements axe, 320px reflow/200% browser and text zoom, reduced motion, captions/transcripts and both languages/themes. Exceptions need explicit scoped justification/review; automated pass is not certification.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i16-p01"></a>
 
-### I16-P01 — Common-gate audit on integrated screens
+### I16-P01 — Common-gate audit on integrated Core screens
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I15](I15-vi-en-theme-hardening.md) Inherited item hard gates: [I15](I15-vi-en-theme-hardening.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Locate actual usability defects across required flows.
+**Objective, scope và implementation deliverables:** Public/Studio/Preview/Finalize/Versions/Recipient/Admin P0 axe/visual + manual reading/focus/zoom/reflow/motion.
 
-**Scope:** axe/visual cases for public/Studio/checkout/account/recipient/Admin; manual focus/reading-order, zoom/reflow and reduced motion.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Browser accessibility/visual tests and defect evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Use authority breakpoints and exact font/media fixtures; findings need owner and reproducible state.
+**Testing requirements:** axe/Playwright + manual common-gate audit.
 
 **Acceptance criteria:**
 
-- [ ] Representative real states are covered.
-- [ ] Automated and manual findings are distinguished.
-- [ ] Every actionable issue has affected owner/acceptance evidence.
+- [ ] Audit bao gồm Sharing và actual AR/fallback.
+- [ ] Actual toolbar 200% và 320 CSS px recorded riêng text-resize automation.
+- [ ] Keyboard/screen-reader findings có owner và evidence, không dùng axe thay manual.
 
-**Tests required:** T21 axe plus manual keyboard/screen reader and width/zoom matrix.
+**Explicit exclusions:** Không claim certification từ axe; Commerce remediation thuộc P1; không bỏ manual screen-reader/actual zoom evidence.
 
-**Out of scope:** Certification claim or invented enterprise audit.
+**Integration risks / review focus:** Axe pass che lỗi screen-reader/toolbar zoom; canvas không có readable alternative; camera overlay che exit; theme contrast regression. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Reproducible actual defects.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i16-p02"></a>
 
-### I16-P02 — Product, preview and checkout accessibility fixes
+### I16-P02 — Product, Preview and Finalization accessibility fixes
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I16-P01](I16-accessibility-responsive-hardening.md#i16-p01) Inherited item hard gates: [I15](I15-vi-en-theme-hardening.md)
-- Can run in parallel with: [I16-P03](I16-accessibility-responsive-hardening.md#i16-p03); [I16-P04](I16-accessibility-responsive-hardening.md#i16-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I16-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own fixes in creation and commerce presentation.
+**Objective, scope và implementation deliverables:** Giữ product/preview/form focus lineage; checkout portion P1; Core Finalize uses shared error/feedback patterns.
 
-**Scope:** Form labels/error summary, Month navigation, preview list alternative, dialog focus, checkout feedback and compact composition.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Templates/Studio/Preview/Orders frontend and needed shared DS fixes. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** A shared control correction gets affected-owner review; no per-feature parallel Dialog.
+**Testing requirements:** Component keyboard/dialog tests + manual zoom/assistive review.
 
 **Acceptance criteria:**
 
-- [ ] Keyboard path preserves logical focus.
-- [ ] Preview and form meaning are accessible.
-- [ ] 320px/200% and VI/EN errors do not clip.
+- [ ] Labels/error summary/month navigation/readable preview usable by keyboard.
+- [ ] Finalize/revoke confirmations focus safe, status announcements persistent.
+- [ ] Compact/zoom layout giữ save/confirm/exit actions.
 
-**Tests required:** Component focus/error tests plus manual/browser T21 regressions.
+**Explicit exclusions:** Không claim certification từ axe; Commerce remediation thuộc P1; không bỏ manual screen-reader/actual zoom evidence.
 
-**Out of scope:** Visual redesign or new product features.
+**Integration risks / review focus:** Axe pass che lỗi screen-reader/toolbar zoom; canvas không có readable alternative; camera overlay che exit; theme contrast regression. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Shared interactions and nonvisual content.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -140,31 +115,29 @@ Design System WCAG 2.2 AA target; manual keyboard/screen reader complements axe,
 
 ### I16-P03 — Media, camera and recipient accessibility fixes
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I16-P01](I16-accessibility-responsive-hardening.md#i16-p01) Inherited item hard gates: [I15](I15-vi-en-theme-hardening.md)
-- Can run in parallel with: [I16-P02](I16-accessibility-responsive-hardening.md#i16-p02); [I16-P04](I16-accessibility-responsive-hardening.md#i16-p04) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I16-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own signature-experience usability corrections.
+**Objective, scope và implementation deliverables:** Progress/file chooser/camera states, captions/transcripts, fallback, controls và reduced motion.
 
-**Scope:** Chooser/progress labels, explicit camera control, readable state, captions/transcripts/fallback and overlay targets.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Media/AR/Recipient features and shared overlay composition. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Stop camera on leave; respect reduced motion and mobile keyboard/safe areas; no hover-only recovery.
+**Testing requirements:** Manual camera/fallback keyboard/screen-reader + component state tests.
 
 **Acceptance criteria:**
 
-- [ ] Denied/unsupported flows remain usable.
-- [ ] Controls and status have accessible names/text.
-- [ ] Readable media/fallback survives zoom/compact themes.
+- [ ] Explicit accessible Start/Stop/help, no camera-only dead end.
+- [ ] Same meaningful content readable without recognition/audio autoplay.
+- [ ] Focus/status/reduced motion/overlay targets usable on actual device.
 
-**Tests required:** Component/device manual keyboard/media/camera and axe checks.
+**Explicit exclusions:** Không claim certification từ axe; Commerce remediation thuộc P1; không bỏ manual screen-reader/actual zoom evidence.
 
-**Out of scope:** New media categories or animation effects.
+**Integration risks / review focus:** Axe pass che lỗi screen-reader/toolbar zoom; canvas không có readable alternative; camera overlay che exit; theme contrast regression. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Accessible authorized equivalence.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -172,85 +145,86 @@ Design System WCAG 2.2 AA target; manual keyboard/screen reader complements axe,
 
 ### I16-P04 — Admin and account responsive operational fixes
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I16-P01](I16-accessibility-responsive-hardening.md#i16-p01) Inherited item hard gates: [I15](I15-vi-en-theme-hardening.md)
-- Can run in parallel with: [I16-P02](I16-accessibility-responsive-hardening.md#i16-p02); [I16-P03](I16-accessibility-responsive-hardening.md#i16-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I16-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Own operational implementation fixes beyond QA.
+**Objective, scope và implementation deliverables:** Core Templates/Account Status, Project/version/grant list/table and action feedback; Commerce operational portion P1.
 
-**Scope:** Labeled table/list transformation, filter/action focus, reason/inspection forms and account status feedback.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Admin/Account features and shared data/layout primitives. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No squeezed desktop table or hidden critical state; reserve space under sticky controls.
+**Testing requirements:** Core Admin/account visual + keyboard/manual reflow.
 
 **Acceptance criteria:**
 
-- [ ] Compact data preserves label/action relationships.
-- [ ] Stale/expired/error feedback is reachable.
-- [ ] Keyboard focus is not covered by sticky/portal layers.
+- [ ] Semantic responsive data list preserves labels/reading order.
+- [ ] Reason/status/filter/actions have predictable focus.
+- [ ] 320px/200% không che action hoặc cắt content; both themes contrast.
 
-**Tests required:** Component table/list/focus tests, axe and manual screen-reader/zoom checks.
+**Explicit exclusions:** Không claim certification từ axe; Commerce remediation thuộc P1; không bỏ manual screen-reader/actual zoom evidence.
 
-**Out of scope:** New reports, navigation scope or lower text baseline.
+**Integration risks / review focus:** Axe pass che lỗi screen-reader/toolbar zoom; canvas không có readable alternative; camera overlay che exit; theme contrast regression. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Operational readability and focus.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i16-p05"></a>
 
-### I16-P05 — Consolidated visual/accessibility acceptance
+### I16-P05 — Consolidated visual and accessibility acceptance
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I16-P02](I16-accessibility-responsive-hardening.md#i16-p02); [I16-P03](I16-accessibility-responsive-hardening.md#i16-p03); [I16-P04](I16-accessibility-responsive-hardening.md#i16-p04) Inherited item hard gates: [I15](I15-vi-en-theme-hardening.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I16-P02, I16-P03, I16-P04. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Verify fixes and retain evidence for final delivery.
+**Objective, scope và implementation deliverables:** Both locale/theme complete Core, real recipient and genuine AR/fallback; reviewer exceptions.
 
-**Scope:** Both language/theme common gate, motion/reflow/zoom, component interactions and justified exception review.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Accessibility/browser visual evidence and acceptance checklist. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** LEAD coordinates authority-owner review for any exception; passing axe alone cannot close manual checks.
+**Testing requirements:** Consolidated automated + manual evidence, final after I12/I15, không wait Commerce.
 
 **Acceptance criteria:**
 
-- [ ] All required common-gate evidence is reviewed.
-- [ ] Any exception is explicitly justified/scoped/approved.
-- [ ] No privacy/payment behavior regressed.
+- [ ] Keyboard/forms/dialog focus và screen-reader evidence complete.
+- [ ] 320px/200%/reduced motion/contrast meet documented baseline.
+- [ ] Named review of any exception; no automatic certification claim.
 
-**Tests required:** T21 integrated visual/axe/manual suite plus focused affected API/E2E and static gates.
+**Explicit exclusions:** Không claim certification từ axe; Commerce remediation thuộc P1; không bỏ manual screen-reader/actual zoom evidence.
 
-**Out of scope:** Unreviewed baseline changes or certification.
+**Integration risks / review focus:** Axe pass che lỗi screen-reader/toolbar zoom; canvas không có readable alternative; camera overlay che exit; theme contrast regression. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Full gate and regression discipline.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-## Integration / Merge Order
+---
 
-P01 baseline evidence locates issues; P02/P03/P04 fix their owned areas independently against it. P05 reruns the whole common gate with LEAD review of exceptions and acceptance.
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+## Testing Requirements
 
-## Ixx Acceptance Criteria
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Relevant component/API/E2E/static/visual checks, manual keyboard/screen-reader/actual zoom và actual device evidence nơi applicable. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-- [ ] 320px, 200%, focus/dialog/drawer/reduced motion/media alternative and both themes; exceptions reviewed.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+## Acceptance Criteria
 
-## Demo Evidence
+- [ ] Core forms/navigation/dialogs dùng được keyboard, focus entry/trap/return, semantic labels và error/status announcements.
+- [ ] 320 CSS px và actual 200% browser zoom giữ actions/content; canvas contained-scroll exception có accessible readable alternative.
+- [ ] Recipient Sharing và genuine AR/fallback được review manual; captions/transcripts và reduced motion hoạt động.
+- [ ] Cả VI/EN và Light/Dark đạt contrast thresholds của I15; automated + manual evidence và exceptions có reviewer.
 
-Keyboard-only core path with focus entry/return, screen-reader labels/announcements, 320px and 200% zoom views, reduced motion, camera-free and readable preview/media alternatives.
+## Integration Risks
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+Axe pass che lỗi screen-reader/toolbar zoom; canvas không có readable alternative; camera overlay che exit; theme contrast regression. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-## Risks / Watch-outs
+## Integration and Merge Order
 
-Sticky save/exit elements can obscure focused content; modal portals can render menus behind overlays. Preview/camera/media meaning must have readable alternatives. Reflow exceptions must be contained and explained, not whole-page overflow.
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+## Definition of Done
+
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

@@ -28,6 +28,7 @@ import {
 } from '../domain/project';
 import {
   assertProjectVersion,
+  expectedVersion,
   projectDeletionConfirmation,
   projectPatch,
 } from './project-contracts';
@@ -77,7 +78,7 @@ export interface ProjectPreviewView {
 
 // A race is worth restarting; a refusal from Identity, the domain or the
 // contract is a truthful answer that must reach the client unchanged.
-function restartable(error: unknown): boolean {
+export function restartable(error: unknown): boolean {
   if (error instanceof ProjectError || error instanceof HttpException)
     return false;
   if (
@@ -108,16 +109,6 @@ function restartable(error: unknown): boolean {
   return (
     code === 'P2010' && (sqlCode === '40001' || sqlCode === '40P01')
   );
-}
-
-// §12: a mutation carries the ETag of the state it was decided on. An absent
-// precondition is a domain decision (428); a malformed one is a bad request.
-function expectedVersion(etag: string | undefined): number | undefined {
-  if (etag === undefined) return undefined;
-  const match = /^"([1-9][0-9]*)"$/.exec(etag);
-  if (!match || !Number.isSafeInteger(Number(match[1])))
-    throw new ProjectError('VALIDATION_FAILED');
-  return Number(match[1]);
 }
 
 @Injectable()

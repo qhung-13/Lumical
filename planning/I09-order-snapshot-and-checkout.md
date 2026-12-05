@@ -1,3 +1,41 @@
+# I09 — Deferred Order Snapshot & Checkout
+
+Revision 2026-11-23. Current priority: **P1**. Current item status: **DEFERRED**. Không implementation/completion claim. Scope deferral đã được Project Lead xác nhận; không cần xin lại approval để bỏ khỏi Core gate.
+
+## Current Scope and Dependency Applicability
+
+Primary Owner: **LEAD**. Reviewer: **LEAD**, independent teammate cho LEAD-owned work. Supporting Members và per-task owners giữ nguyên như original body bên dưới.
+
+Objective/deliverables/exclusions/testing/acceptance/integration risks/DoD của original workstream vẫn giữ nguyên cho future P1 acceptance. Current DEFERRED status và priority ở banner/table này supersede TODO/P0/required-supporting hoặc câu xin scope deferral trong original body. Không xóa hoặc hạ technical acceptance.
+
+Hard dependencies khi re-admit: original I08, I01/I02 và reviewed Commerce contracts; không prerequisite cho I09-R2. Soft dependencies: reviewed DTO fixtures và test preparation chỉ khi có capacity, không lấy Core capacity. Không có outgoing hard dependency từ workstream này vào I11/I12/I19/I20.
+
+Expected API/DB impact: original Order/CheckoutIntent/OrderCalendarVersion/children/pins và Order REST, quantity/contact/exact USD/idempotency. Không schema/migration change trong planning này. Existing Commerce tables/constraints vẫn bảo toàn.
+
+**Identity rule:** I09-P01–P07 luôn là Commerce. New [I09-R2](I09-R2-independent-finalization.md) dùng CR-S01–CR-S06 riêng; không tạo I21 hoặc fake Order/Payment.
+
+## Task Disposition
+
+| Task | Disposition | Priority | Owner |
+| --- | --- | --- | --- |
+| I09-P01 | DEFER | P1 | LEAD |
+| I09-P02 | DEFER | P1 | LEAD |
+| I09-P03 | DEFER | P1 | LEAD |
+| I09-P04 | DEFER | P1 | MEMBER_4 |
+| I09-P05 | DEFER | P1 | MEMBER_2 |
+| I09-P06 | DEFER | P1 | MEMBER_4 |
+| I09-P07 | DEFER | P1 | MEMBER_3 |
+
+
+## Preserved Original Plan
+
+Nội dung dưới là retained backlog specification, không current scheduling authority. Exact pre-edit bytes có trong [R04 history](history/R04-before-I08-I20-replanning/I09-order-snapshot-and-checkout.md). Links trong body vẫn resolve ở original directory. Đọc original task Status như historical value; current statuses tất cả DEFERRED theo table trên.
+
+---
+
+<details>
+<summary>Original backlog scope, task bodies and acceptance</summary>
+
 # I09 — Order Snapshot + Checkout
 
 ## Summary
@@ -326,3 +364,5 @@ Use safe synthetic content and redacted evidence. Fake adapters accelerate deter
 Child edits versus snapshot capture can mix content unless all use Project-root coordination. Idempotent replay must precede rejection of its originally successful old version. Changed quantity/contact cannot rewrite an open Order. Uncertain payment must block cancellation.
 
 Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+
+</details>

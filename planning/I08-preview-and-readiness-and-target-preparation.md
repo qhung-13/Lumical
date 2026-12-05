@@ -1,18 +1,10 @@
-# I08 — Preview + Readiness + Target Preparation
+# I08 — Calendar Preview, Readiness & AR Preparation
 
-## Summary
-
-Honest preview and separate readiness, chosen adapter's owner target preparation/preview.
-
-Initial item status: **TODO**. No implementation evidence exists for this item in the current repository; tasks start TODO. Dependencies are gates, not claims of implemented artifacts.
-
-## Milestone
-
-M2 — Calendar Creation
+Revision: **2026-11-23 — active planning baseline**. Status: **TODO**; planning updated, implementation chưa bắt đầu trong task này. Không suy DONE từ proposal, task description hoặc merged predecessor.
 
 ## Priority
 
-P0 — mandatory core or supporting foundation/hardening.
+P0. Scope direction và Commerce/I17 deferral đã được Project Lead xác nhận trong user request; không xin lại scope approval. Technical decisions còn mở nằm trong [decision gates](REPLANNING_I08_I20.md#h-decisions-remaining).
 
 ## Primary Owner
 
@@ -20,96 +12,73 @@ MEMBER_3
 
 ## Reviewer
 
-LEAD is final reviewer for every implementation MR. LEAD-owned work also requires an independent teammate review; see [Review Rules](README.md#review-rules).
+LEAD final review mọi implementation PR. LEAD-owned work cần ít nhất một independent teammate; giữ [review rules](README.md#review-rules).
 
 ## Supporting Members
 
-LEAD, MEMBER_2, MEMBER_4. Support means contract review, cross-feature integration or specialist evidence; primary ownership remains exactly one role per task.
+LEAD, MEMBER_2, MEMBER_4. Primary ownership mỗi old Pxx giữ nguyên.
+
+## Objective and Scope
+
+Year/Month Preview trung thực cho incomplete draft, readiness riêng và genuine AR preparation từ hình/region thực sự sẽ được chốt.
+
+## Explicit Exclusions
+
+Recipient publication; Checkout; print-fidelity/physical printing; fake Ready flag.
 
 ## Dependencies
 
-**I03 R1 handoff — review package:** [acceptance boundary revision](../spikes/ar/I03-acceptance-boundary-revision.md)
-records the conditional MindAR direction and transfers production preparation verification here. Decision content is ready;
-formal I03/technical-authority review and inherited acceptance remain pending. I07 and every existing prerequisite still
-apply. No I08 task is implemented or unlocked by this note; V08/V10/V12 below are mandatory at this item's acceptance.
-I08 supplies V09 preparation prerequisites; captured Order persistence/history proof follows at I09-P02/P07, then integrated recipient validation at I12-P06.
+- Hard dependencies / acceptance admission: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md).
+- Technical admission: reviewed relevant API/DB/lifecycle contracts; [baseline reconciliation](REPLANNING_I08_I20.md#g-technical-integration-risks). Đây không phải yêu cầu xác nhận lại product scope.
+- Soft dependencies / parallel: preview/client fixtures, i18n/theme/a11y và integration test design theo approved DTOs. Final acceptance cần integrated artifacts thật; contracts trước dependent implementation.
+- Blocks: xem complete [dependency graph](../docs/ROADMAP.md#4-dependency-overview), không có Commerce predecessor cho P0.
 
-- Hard dependencies: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Soft/helpful dependencies: None beyond the hard gates.
-- Blocked by: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md) until their acceptance artifacts are available.
-- Blocks: [I09](I09-order-snapshot-and-checkout.md), [I12](I12-ar-signature-experience.md) (direct roadmap consumers).
-- Can run in parallel with: Preview rendering and target preparation can overlap after reviewed readiness contracts; [I09](I09-order-snapshot-and-checkout.md) waits for genuine target/owner-preview acceptance.
+## Expected API and DB Impact
 
-The authoritative dependency row is **I07, I03** in [ROADMAP §3](../docs/ROADMAP.md#3-milestones). Item hard gates govern integrated implementation/acceptance; limited contract-fixture preparation is allowed only where ROADMAP §5 explicitly permits it. Pxx prerequisites below govern implementation merge order; a preparation fixture is not a completed integration.
+Preview/readiness DTO theo saved Project revision; source/render provenance và immutable artifact/job metadata. Routes còn là proposed contracts, phải review trước code.
 
-## Authority References
+## Task Disposition and Traceability
 
-- [ROADMAP](../docs/ROADMAP.md)
-- [BUSINESS_RULES](../docs/BUSINESS_RULES.md)
-- [ARCHITECTURE](../docs/ARCHITECTURE.md)
-- [DATABASE](../docs/DATABASE.md)
-- [API_CONTRACT](../docs/API_CONTRACT.md)
-- [FRONTEND_STANDARDS](../docs/FRONTEND_STANDARDS.md)
-- [BACKEND_STANDARDS](../docs/BACKEND_STANDARDS.md)
-- [TESTING_STRATEGY](../docs/TESTING_STRATEGY.md)
-- [ADR-005-ar-provider-boundary](../docs/adr/ADR-005-ar-provider-boundary.md)
+Original title/scope/owner/status/acceptance được giữ nguyên trong [R04 history](history/R04-before-I08-I20-replanning/I08-preview-and-readiness-and-target-preparation.md). History không có hiệu lực điều khiển current scope. Mỗi dòng dưới là current disposition, không thay task identity bằng nghiệp vụ khác.
 
-References retain authority ownership. Planned use cases must match the relevant C/BR/INV and API rows; this file introduces no new product rule or endpoint.
+| Task | Disposition | Priority | Original owner | Change |
+| --- | --- | --- | --- | --- |
+| I08-P01 | MODIFY | P0 | LEAD | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I08-P02 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I08-P03 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I08-P04 | MODIFY | P0 | MEMBER_3 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I08-P05 | MODIFY | P0 | MEMBER_2 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
+| I08-P06 | MODIFY | P0 | MEMBER_4 | Giữ outcome/ownership, cập nhật revised Core subject/acceptance. |
 
-## Goal
-
-Honest preview and separate readiness, chosen adapter's owner target preparation/preview. Completion requires the entire authoritative acceptance gate, not only individually merged tasks.
-
-## In Scope
-
-- Full/year+month preview/list alternative.
-- immutable Ready target artifact.
-- owner correct-content preview/fallback.
-
-The task breakdown defines the reviewable boundaries of these deliverables. Changes to dependencies/tooling/runtime mentioned here are future implementation work only.
-
-## Out of Scope
-
-- Recipient publication, fake target-ready flag, print-fidelity claim.
-- Any unapproved capability, OUT promotion, provider-secret leakage or production commercial deployment.
-
-## Architecture / Business Constraints
-
-Preview-ready, AR-ready and Order-ready are distinct. Incomplete preview is valid. Order readiness requires active Working owned work, twelve Months, at least one Ready image, one genuine Ready target/reveal and review of current version; no event-count or twelve-photo gate. Sharing readiness is Order-scoped later.
-
-[Architecture](../docs/ARCHITECTURE.md) owns responsibilities; [Business Rules](../docs/BUSINESS_RULES.md) owns invariants; [Design System](../docs/DESIGN_SYSTEM.md) owns visual/interaction decisions. Domain/contract review precedes dependent integration; no new layer is required solely to fill a directory.
-
-## Task Breakdown
+## Work Breakdown
 
 <a id="i08-p01"></a>
 
 ### I08-P01 — Derived readiness policies and query contract
 
-- Owner: LEAD
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md) Inherited item hard gates: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: LEAD. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: Milestone hard gates; contract review trước dependent integration. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Keep each readiness decision authoritative and separate.
+**Objective, scope và implementation deliverables:** Preview/AR/Finalization readiness và issue vocabulary theo saved revision; Sharing readiness chỉ ở immutable version. Contract review với I07 consumers.
 
-**Scope:** Preview/AR/Order rules, issue vocabulary, versioned preview/readiness/checkout-preview projections.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** CalendarProjects readiness domain/application and API contract implementation. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Year advancement does not invalidate an existing Project; sharing readiness is not inferred from current Project.
+**Testing requirements:** Domain rule matrix và API DTO/precondition fixtures.
 
 **Acceptance criteria:**
 
-- [ ] Incomplete work remains previewable.
-- [ ] Zero Special Dates do not block Order-ready.
-- [ ] Current revision, Ready image and real AR mapping are required.
+- [ ] Incomplete draft vẫn Preview được; month 0–4 và zero dates hợp lệ.
+- [ ] Finalization enforce current reviewed Working revision, ≥1 Ready personal image và 1 genuine AR config/target.
+- [ ] Readiness response có revision/issues riêng, không phụ thuộc Order/Payment.
 
-**Tests required:** Jest rule matrix and Supertest version/issue tests; T19/T20.
+**Explicit exclusions:** Recipient publication; Checkout; print-fidelity/physical printing; fake Ready flag.
 
-**Out of scope:** Recipient sharing or false combined Ready state.
+**Integration risks / review focus:** Stale preparation sau Month/layout/crop edit; source bytes khác preview; preview ghép unsaved draft với saved state. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** BR-RDY-001–004 separation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -117,38 +86,29 @@ Preview-ready, AR-ready and Order-ready are distinct. Incomplete preview is vali
 
 ### I08-P02 — Version-bound immutable target preparation
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I08-P01](I08-preview-and-readiness-and-target-preparation.md#i08-p01) Inherited item hard gates: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Can run in parallel with: [I08-P03](I08-preview-and-readiness-and-target-preparation.md#i08-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I08-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Implement the selected real preparation adapter.
+**Objective, scope và implementation deliverables:** After-commit AR_PREPARE job; snapshot actual rendered calendar image/region, source hash/revision/transform; bounded retry và immutable artifact/hash.
 
-**Scope:** After-commit job intent, bounded preparation/retry, source-version binding and immutable Ready artifact persistence.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** AR ports/selected infrastructure adapter and durable job use cases. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** No provider call in DB transaction; stale results remain identifiable and cannot overwrite current or pinned artifact bytes.
+**Testing requirements:** Real preparation và disposable PostgreSQL stale-job/barrier tests; fake failures chỉ deterministic layer.
 
 **Acceptance criteria:**
 
-- [ ] Preparation uses accepted I03 approach.
-- [ ] Ready artifact pins source revision.
-- [ ] Failure/retry never fabricates readiness.
-- [ ] V08: source bytes/hash and current Project revision, verified provenance, full artifact integrity, immutable identity and readiness for future Order pinning are verified; stale preparation cannot replace current/pinned content.
-- [ ] V12: applicable compiler/dependency license/notice obligations and compatibility limits are recorded; mandatory paid AR SDK/runtime/service is not required. Material restrictions trigger R1 reconsideration.
+- [ ] Actual designated region khớp trang lịch sẽ Finalize, không dùng generic spike image thay thế.
+- [ ] Stale/late compiler result không thay current/pinned artifact; failure không gán Ready.
+- [ ] V08/V12 provenance/integrity và compatibility/license/zero mandatory AR runtime cost được review trước dùng dependency.
 
-**Tests required:** Adapter fake failures plus real preparation/device proof and PostgreSQL stale-result/race tests.
+**Explicit exclusions:** Recipient publication; Checkout; print-fidelity/physical printing; fake Ready flag.
 
-Transferred source: original I03-P02/P04 preparation/version requirements and ADR-005 criteria; see R1 V08/V09/V12.
-V09 actual captured Order snapshot/pin persistence and historical stability are verified at [I09-P02](I09-order-snapshot-and-checkout.md#i09-p02)/[I09-P07](I09-order-snapshot-and-checkout.md#i09-p07), with integrated historical recipient validation at [I12-P06](I12-ar-signature-experience.md#i12-p06).
-MEMBER_3 owns implementation; MEMBER_4 verifies through I08-P06. Failure to preserve source/history safety reopens selection
-(R5), and a required payment/material license restriction triggers R4/R7. These are acceptance gates, not optional TODOs.
+**Integration risks / review focus:** Stale preparation sau Month/layout/crop edit; source bytes khác preview; preview ghép unsaved draft với saved state. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Out of scope:** Public target storage or advanced effects.
-
-**Review focus:** Immutable artifact and version correctness.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -156,31 +116,29 @@ MEMBER_3 owns implementation; MEMBER_4 verifies through I08-P06. Failure to pres
 
 ### I08-P03 — Whole-year and Month preview with readable alternative
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I08-P01](I08-preview-and-readiness-and-target-preparation.md#i08-p01) Inherited item hard gates: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Can run in parallel with: [I08-P02](I08-preview-and-readiness-and-target-preparation.md#i08-p02) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I08-P01. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Make incomplete and complete calendars honestly reviewable.
+**Objective, scope và implementation deliverables:** Saved year/month view, curated style/images/messages/dates/issues và nonvisual ordered list.
 
-**Scope:** Overall/Month rendering of curated style, images/messages/dates and readiness issues; nonvisual ordered list alternative.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Frontend CalendarProjects preview feature and shared DS. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Preview displays saved version rather than silently combining unsaved inputs; paper material may stay light inside dark shell.
+**Testing requirements:** Component/date/render assertions và visual/manual zoom/keyboard evidence.
 
 **Acceptance criteria:**
 
-- [ ] All twelve Months and dates are reviewable.
-- [ ] Missing content is explained without claiming orderability.
-- [ ] Readable alternative supports keyboard/assistive use.
+- [ ] Đủ 12 tháng; 0–4 displayed images; thiếu nội dung có placeholder trung thực.
+- [ ] Preview phản ánh cùng saved revision, không trộn unsaved draft.
+- [ ] Readable list dùng keyboard/assistive flow; VI/EN/themes/compact layout rõ.
 
-**Tests required:** Component preview/state/civil-date tests; visual/mobile/zoom evidence.
+**Explicit exclusions:** Recipient publication; Checkout; print-fidelity/physical printing; fake Ready flag.
 
-**Out of scope:** Export/production printing fidelity or generic editor.
+**Integration risks / review focus:** Stale preparation sau Month/layout/crop edit; source bytes khác preview; preview ghép unsaved draft với saved state. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Content accuracy and accessible preview.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
@@ -188,64 +146,74 @@ MEMBER_3 owns implementation; MEMBER_4 verifies through I08-P06. Failure to pres
 
 ### I08-P04 — Authorized owner target and reveal preview
 
-- Owner: MEMBER_3
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I08-P02](I08-preview-and-readiness-and-target-preparation.md#i08-p02) Inherited item hard gates: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Can run in parallel with: [I08-P03](I08-preview-and-readiness-and-target-preparation.md#i08-p03) once each task's prerequisites are accepted.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_3. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I08-P02. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Prove the intended mapping before any Order exists.
+**Objective, scope và implementation deliverables:** Owner-scoped artifact/reveal/fallback và genuine recognizer preview; tạo zero grant.
 
-**Scope:** Owner scoped artifact/reveal/fallback HTTP paths and accepted recognizer preview composition.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** Backend AR owner interface and frontend AR owner-preview feature. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Authorization precedes target lookup; owner preview creates no recipient grant.
+**Testing requirements:** Owner API negatives và genuine owner-device recognition; V07 preparation portion.
 
 **Acceptance criteria:**
 
-- [ ] Prepared target reveals the intended owned asset/text.
-- [ ] Wrong-owner/unknown/stale target reveals nothing unrelated.
-- [ ] Camera-denied path returns the same authorized content.
+- [ ] Đúng prepared calendar target reveal đúng owned content.
+- [ ] Wrong-owner/stale/unknown target không lộ nội dung.
+- [ ] Denied/unsupported camera dùng cùng authorized content, không coi fallback là scan.
 
-**Tests required:** T16/T17/T20 owner API negatives and genuine mobile recognition.
+**Explicit exclusions:** Recipient publication; Checkout; print-fidelity/physical printing; fake Ready flag.
 
-**Out of scope:** Anonymous publication or global target lookup.
+**Integration risks / review focus:** Stale preparation sau Month/layout/crop edit; source bytes khác preview; preview ghép unsaved draft với saved state. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Review focus:** Access-first resolution and media isolation.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
 ---
 
 <a id="i08-p05"></a>
 
+
 ### I08-P05 — Current-preview review and Finalization handoff
 
-- Owner: MEMBER_2
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I08-P03](I08-preview-and-readiness-and-target-preparation.md#i08-p03); [I08-P04](I08-preview-and-readiness-and-target-preparation.md#i08-p04) Inherited item hard gates: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_2. Reviewer: LEAD.
+- Supporting Members: inherited from milestone; primary owner unchanged.
+- Hard prerequisites: I08-P03, I08-P04. Inherited milestone gates apply.
+- Parallel / soft dependencies: approved contract fixtures, i18n/a11y and test design.
 
-**Purpose:** Tie owner review to the exact saved Project revision before the revised I09 Finalization handoff.
+**Objective, scope và implementation deliverables:** Owner xác nhận đã xem đúng saved Project revision đang hiển thị. Giữ review/handoff identity của P05, thay Checkout destination bằng I09-R2 Independent Finalization.
 
-**Scope:** Current saved-preview acknowledgement and invalidation after content changes; typed handoff route carrying the reviewed revision.
+**Expected API/DB impact:** Sử dụng saved Preview API và backend-derived `finalizationContentReady`. Review acknowledgment là UI state, không tạo persisted Preview-review record hoặc Finalization mutation trong P05. I09-R2 backend chịu trách nhiệm kiểm tra Owner, reviewed revision và authoritative readiness khi thực hiện Finalization.
 
-**Expected areas/files/modules:** Preview feature and future checkout integration boundary. These are implementation areas, not a prescription of new filenames.
+**Implementation notes:**
 
-**Implementation notes:** Store only UI acknowledgement bound to the authenticated actor, Project ID and displayed `projectVersion`; do not silently advance it. The revised handoff is `/projects/{projectId}/finalize?reviewedProjectVersion={version}`. I09 backend remains authoritative. `orderReady` is not Finalization authorization. Do not perform the Finalization mutation or create an Order, Payment or recipient Grant in P05.
+- Bind acknowledgment với `actorId`, `projectId` và displayed `projectVersion`.
+- Actor, Project hoặc saved revision thay đổi phải invalidate acknowledgment cũ; không tự động nâng acknowledgment sang revision mới.
+- Proposed frontend handoff route: `/projects/{projectId}/finalize?reviewedProjectVersion={version}`.
+- Handoff chỉ khả dụng khi Project `WORKING`, `finalizationContentReady === true` và Owner đã xác nhận đúng revision.
+- `orderReady` là compatibility field, không phải quyền Finalization hoặc Checkout.
+- `412 VERSION_CONFLICT` yêu cầu refresh Preview và explicit review lại; không blind retry.
+- Không thực hiện Finalization mutation hoặc tạo Order, Payment, recipient Grant trong P05.
+
+**Testing requirements:** Component và contract integration tests cho actor/Project/revision binding, stale review, `412` refresh, readiness CTA và exact handoff route. Kiểm tra cached Preview sau failed refetch để tránh sử dụng stale eligibility.
 
 **Acceptance criteria:**
 
-- [ ] Review records the currently displayed revision.
-- [ ] Any newer saved Project revision invalidates the acknowledgement and requires review again.
-- [ ] Handoff carries the exact acknowledged revision and depends on a separately reviewed authoritative Finalization-readiness signal.
-- [ ] A 412 refreshes the Preview and requires explicit review again; no blind retry.
+- [ ] Review xác nhận đúng displayed saved Project revision.
+- [ ] Month/layout/media/AR edit hoặc Project revision mới làm acknowledgment cũ mất hiệu lực.
+- [ ] Actor hoặc Project thay đổi không kế thừa acknowledgment cũ.
+- [ ] CTA Finalization dựa trên authoritative content readiness, Project `WORKING` và acknowledgment đúng revision.
+- [ ] Handoff URL mang chính xác `reviewedProjectVersion`.
+- [ ] `412` yêu cầu refresh và review lại, không blind retry.
+- [ ] P05 không tạo Finalization, Order, Payment hoặc Grant.
 
-**Tests required:** Component current/stale review, actor/revision binding, 412 refresh guidance and exact handoff route fixtures.
+**Explicit exclusions:** Finalization mutation, immutable-version creation, Checkout, Payment, Sharing, recipient Grant, print-fidelity/physical printing, fake Ready flag và CR-S05 confirmation/retry/durable-result UI.
 
-**Out of scope:** Finalization mutation, immutable-version creation, Order/Checkout/Payment/Sharing, recipient Grant and the CR-S05 confirmation/retry/durable-result UI.
+**Integration risks / review focus:** Stale preparation sau Month/layout/crop edit; source bytes khác Preview; Preview ghép unsaved draft với saved state; cached readiness không còn đáng tin sau API errors. Phân biệt mocked/DB/API/provider/device/manual evidence.
 
-**Review focus:** Correct reviewed revision and honest handoff.
+**Definition of Done:** Deliverables và relevant static/contract/regression checks được review, evidence đầy đủ. P05 implementation merge không đồng nghĩa milestone I08 accepted.
 
 ---
 
@@ -253,59 +221,57 @@ MEMBER_3 owns implementation; MEMBER_4 verifies through I08-P06. Failure to pres
 
 ### I08-P06 — Preparation and readiness acceptance proof
 
-- Owner: MEMBER_4
-- Reviewer: LEAD
-- Status: TODO
-- Depends on: [I08-P01](I08-preview-and-readiness-and-target-preparation.md#i08-p01); [I08-P02](I08-preview-and-readiness-and-target-preparation.md#i08-p02); [I08-P03](I08-preview-and-readiness-and-target-preparation.md#i08-p03); [I08-P04](I08-preview-and-readiness-and-target-preparation.md#i08-p04); [I08-P05](I08-preview-and-readiness-and-target-preparation.md#i08-p05) Inherited item hard gates: [I07](I07-studio-personalization.md); [I03](I03-early-ar-technology-spike.md)
-- Can run in parallel with: No independent task within this item is named; eligible external tracks remain listed in Dependencies.
+- Disposition: **MODIFY**. Priority: **P0**. Status: **TODO**.
+- Owner: MEMBER_4. Reviewer: LEAD; LEAD-owned work cần independent teammate review.
+- Supporting Members: inherited từ milestone, giới hạn theo module bị ảnh hưởng; không đổi primary owner.
+- Hard prerequisites: I08-P01, I08-P02, I08-P03, I08-P04, I08-P05. Inherited milestone gates áp dụng cho integrated acceptance.
+- Parallel / soft dependencies: contract fixtures, i18n/a11y và test design có thể chuẩn bị sớm; chỉ integrate sau prerequisites. Một owner không được tính đồng thời hai task.
 
-**Purpose:** Prove this gate with real target evidence before snapshot work.
+**Objective, scope và implementation deliverables:** Independent preparation/source-binding reproduction, incomplete/zero-date readiness và source/artifact stale negatives.
 
-**Scope:** Incomplete preview, true Ready artifact, owner correct-content/fallback, zero-event eligibility and stale preparation negatives.
+**Expected API/DB impact:** Theo milestone impact bên trên, chỉ phần task này. DTO/DDL/permission/retention changes phải được review trước consumer; không implementation trong planning revision.
 
-**Expected areas/files/modules:** AR/readiness DB/API/browser/device acceptance evidence. These are implementation areas, not a prescription of new filenames.
-
-**Implementation notes:** Synthetic data only; device evidence complements fake adapter tests and cannot be replaced by a screenshot.
+**Testing requirements:** Real adapter + PostgreSQL + actual device/manual proofs, static checks theo affected scope.
 
 **Acceptance criteria:**
 
-- [ ] Genuine accepted target/reveal is demonstrated.
-- [ ] Zero-event ready Project passes reviewed eligibility.
-- [ ] Wrong/stale/unready mappings fail safely.
-- [ ] V10: a named human other than the primary preparation implementer independently executes fresh setup, preparation, source binding, correct owner reveal/fallback and failure/negative cases; record commit/toolchain, MATCH/DIFFER and actual reviewer acceptance.
+- [ ] V10 do named human khác implementer thực hiện fresh setup, recorded commit/toolchain/MATCH-DIFFER.
+- [ ] Genuine target/owner reveal/fallback, zero-date eligible và stale/unready failures có evidence.
+- [ ] LEAD review V08/V10/V12 trước Snapshot Ready; procedure/Codex rerun không thay human execution.
 
-**Tests required:** T16/T17/T19/T20/T21 and actual adapter/device run plus static gates.
+**Explicit exclusions:** Recipient publication; Checkout; print-fidelity/physical printing; fake Ready flag.
 
-This explicitly receives the preparation/source-version portion of original I03-P06 independent execution. A procedure,
-Codex rerun or another person's recording is not that acceptance. MEMBER_4 coordinates the reproducer; LEAD reviews.
-No identity/result is pre-filled. Failure blocks I08 and triggers R1/R5 review; existing genuine owner-preview and I09
-admission requirements remain intact.
+**Integration risks / review focus:** Stale preparation sau Month/layout/crop edit; source bytes khác preview; preview ghép unsaved draft với saved state. Test evidence phải phân biệt mocked/DB/API/provider/device/manual layers.
 
-**Out of scope:** Payment/sharing acceptance or video-only requirement.
+**Definition of Done:** Deliverable và các checks trên được review, đúng API/DB contract, relevant static/contract/regression gates pass và evidence thật được ghi; task này chưa DONE. Parent gate chỉ accepted khi tất cả P0 slices và required manual/device evidence đủ.
 
-**Review focus:** Real feasibility and version-bound readiness.
+---
 
-## Integration / Merge Order
 
-P01 readiness review precedes P02 adapter and P03 rendering; P04 owner target preview follows P02; P05 current-preview review follows P03/P04. P06 verifies genuine preparation and eligibility before [I09](I09-order-snapshot-and-checkout.md) starts.
+## Testing Requirements
 
-A Pxx normally maps to one small MR. Tests for its behavior belong in that MR; acceptance tasks add cross-slice evidence rather than postponing all tests. If a slice grows beyond independent review, refine it in planning with one owner per new task, preserving parent gates and authority.
+Meaningful tests đi cùng từng implementation PR, không chờ final hardening. Unit/domain, disposable PostgreSQL atomicity/concurrency/blank+upgrade, runtime API projection/preconditions và owner UI; I02/I05/I06 regression. Fake adapters không chứng minh genuine preparation/recognition/provider privacy. No tests được chạy hoặc claim pass bởi planning text.
 
-## Ixx Acceptance Criteria
+## Acceptance Criteria
 
-- [ ] Incomplete draft previewable; genuine prepared target ready; image+message accepted; zero-date Project can be Order-ready after review.
-- [ ] All in-scope Pxx acceptance criteria and integration scenarios are satisfied and evidenced.
-- [ ] Required typecheck, lint, tests and build pass; affected API/DB/provider/device/UI checks pass at the correct layer.
-- [ ] No unapproved scope, secret, dependency-boundary or historical-data change; LEAD and an independent reviewer approve where required.
+- [ ] Đúng Month 1–12, mỗi tháng 0–4 displayed images; tháng rỗng và zero Special Dates vẫn Preview được.
+- [ ] Finalization readiness cần Working/current reviewed revision, ít nhất một Ready personal image toàn lịch và đúng một valid AR config với genuine prepared target/reveal.
+- [ ] Source revision + render/hash + designated region/transform + artifact hash/target ID khớp nội dung sẽ Finalize; late job không promote stale target.
+- [ ] Owner nhận diện đúng target, wrong/stale target fail closed; camera denied/unsupported có cùng authorized fallback.
+- [ ] V08/V10/V12 có evidence đúng lớp, bao gồm independent preparation reproduction bởi người khác implementer; không suy từ spike Ready.
 
-## Demo Evidence
+## Integration Risks
 
-Preview an incomplete calendar, prepare and recognize a real image/message target, show same-content owner fallback and prove a valid zero-event Project becomes Order-ready after current-version review.
+Stale preparation sau Month/layout/crop edit; source bytes khác preview; preview ghép unsaved draft với saved state. Decision gates và mitigations: [integration register](REPLANNING_I08_I20.md#g-technical-integration-risks).
 
-Use safe synthetic content and redacted evidence. Fake adapters accelerate deterministic tests; genuine provider/device acceptance cannot be replaced by mock success or an unlabeled recording.
+## Integration and Merge Order
 
-## Risks / Watch-outs
+Pxx prerequisites phía trên là partial order. Domain/ports/DTOs review trước adapter/UI integration; tests đi cùng task. Final acceptance chờ milestone hard gates. I15/I16 và documentation draft chuẩn bị liên tục, không serialize mọi frontend task theo graph.
 
-A preparation result for an old revision cannot make the current config Ready. Artifacts must remain immutable for future Order pins; target replacement cannot mutate prior bytes. Preview must not imply undefined print fidelity.
+## Definition of Done
 
-Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+Tất cả P0 task checks và milestone acceptance có observable evidence; affected static/typecheck/lint/build/contract/DB/E2E checks đúng lớp pass; no secret/private data leak; VI/EN/theme/a11y regression; LEAD final review và independent review cho LEAD-owned work. Actual provider/device/manual requirements chưa đủ thì không DONE. P1 portions chỉ accepted trong P1 branch, không chặn Core. Không commit/push/migration/provider operation trong planning task.
+
+## Sources
+
+[Current roadmap](../docs/ROADMAP.md), [latest academic source manifest and reconciliation](REPLANNING_I08_I20.md#a-current-planning-state), [requirements traceability](REQUIREMENTS_TRACEABILITY_R2.md), [historical CR crosswalk](../docs/proposals/CR-LUMICAL-01/ACADEMIC_CROSSWALK.md). CR scope-approval requests cũ đã được current user direction supersede; unresolved technical choices vẫn cần review.

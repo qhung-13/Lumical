@@ -197,6 +197,7 @@ model TemplateRevision {
   template_publishedRevision            Template[]             @relation("Template_publishedRevision")
   calendarProject_templateRevision      CalendarProject[]      @relation("CalendarProject_templateRevision")
   orderCalendarVersion_templateRevision OrderCalendarVersion[] @relation("OrderCalendarVersion_templateRevision")
+  shareableVersions ShareableCalendarVersion[]
 
   @@unique([templateId, revision])
   @@unique([id, templateId])
@@ -230,6 +231,8 @@ model CalendarProject {
   projectARExperience_project ProjectARExperience? @relation("ProjectARExperience_project")
   checkoutIntent_project      CheckoutIntent[]     @relation("CheckoutIntent_project")
   order_project               Order[]              @relation("Order_project")
+  shareableVersions ShareableCalendarVersion[]
+  finalizationSequence FinalizationSequence?
 
   @@unique([id, ownerId])
   @@index([ownerId, status, updatedAt, id])
@@ -270,6 +273,7 @@ model MediaAsset {
   projectMonthMedia_asset   ProjectMonthMedia[]   @relation("ProjectMonthMedia_asset")
   projectARExperience_asset ProjectARExperience[] @relation("ProjectARExperience_asset")
   orderMediaReference_asset OrderMediaReference[] @relation("OrderMediaReference_asset")
+  shareableReferences ShareableMediaReference[]
 
   @@unique([id, ownerId])
   @@index([ownerId, status, createdAt, id])
@@ -623,6 +627,33 @@ model RecipientShare {
   @@schema("lumical")
 }
 
+// I11-P01: the Version-only grant subject (I09-R2 §CalendarVersionShare). It
+// deliberately has no Order/Payment FK and never reads the legacy
+// Order-bound recipient_shares above. One row per retained Version is the
+// database-level "at most one current grant" rule; rotation and revocation
+// mutate that single row so a generation can never fork into two credentials.
+model CalendarVersionShare {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  versionId          String                   @unique @map("version_id") @db.Uuid
+  projectId          String                   @map("project_id") @db.Uuid
+  ownerId            String                   @map("owner_id") @db.Uuid
+  status             ShareStatus              @default(ACTIVE)
+  generation         Int                      @default(1)
+  version            Int                      @default(1)
+  credentialDigest   String?                  @unique @map("credential_digest")
+  revokedAt          DateTime?                @map("revoked_at") @db.Timestamptz(3)
+  suspendedAt        DateTime?                @map("suspended_at") @db.Timestamptz(3)
+  restoredAt         DateTime?                @map("restored_at") @db.Timestamptz(3)
+  restorationReason  String?                  @map("restoration_reason")
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  versionRef         ShareableCalendarVersion @relation(fields: [versionId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([versionId, projectId, ownerId])
+  @@index([ownerId, projectId, createdAt(sort: Desc), id(sort: Desc)], map: "calendar_version_shares_owner_idx")
+  @@map("calendar_version_shares")
+  @@schema("lumical")
+}
+
 model RecipientAccessSession {
   id             String               @id @default(uuid()) @db.Uuid
   shareId        String               @map("share_id") @db.Uuid
@@ -738,5 +769,176 @@ model JobRecord {
   @@index([condition, dueAt, id])
   @@index([objectId, kind], map: "job_records_object_kind_idx")
   @@map("job_records")
+  @@schema("lumical")
+}
+
+enum ShareableMediaPurpose {
+  MONTH_IMAGE
+  AR_REVEAL
+
+  @@map("shareable_media_purpose")
+  @@schema("lumical")
+}
+
+model ShareableCalendarVersion {
+  id                     String                         @id @default(uuid()) @db.Uuid
+  projectId              String                         @map("project_id") @db.Uuid
+  ownerId                String                         @map("owner_id") @db.Uuid
+  sourceProjectRevision  Int                            @map("source_project_revision")
+  reviewedProjectVersion Int                            @map("reviewed_project_version")
+  versionNumber          Int                            @map("version_number")
+  snapshotFormatVersion  Int                            @map("snapshot_format_version")
+  createdAt              DateTime                       @default(now()) @map("created_at") @db.Timestamptz(3)
+  captureTransaction     String                         @default(dbgenerated("(pg_current_xact_id())::text")) @map("capture_transaction")
+  title                  String
+  year                   Int                            @db.SmallInt
+  recipientName          String                         @map("recipient_name")
+  templateId             String                         @map("template_id") @db.Uuid
+  templateRevisionId     String                         @map("template_revision_id") @db.Uuid
+  templateRevisionNumber Int                            @map("template_revision_number")
+  templateNameVi         String                         @map("template_name_vi")
+  templateNameEn         String                         @map("template_name_en")
+  layout                 Json
+  stylePreset            Json                           @map("style_preset")
+  project                CalendarProject                @relation(fields: [projectId, ownerId], references: [id, ownerId], onDelete: Restrict, onUpdate: Restrict)
+  templateRevision       TemplateRevision               @relation(fields: [templateRevisionId, templateId], references: [id, templateId], onDelete: Restrict, onUpdate: Restrict)
+  months                 ShareableMonthSnapshot[]
+  dates                  ShareableSpecialDateSnapshot[]
+  media                  ShareableMediaReference[]
+  ar                     ShareableARSnapshot?
+  intents                FinalizationIntent[]
+  shares                 CalendarVersionShare[]
+
+  @@unique([id, projectId, ownerId])
+  @@unique([projectId, versionNumber])
+  @@index([ownerId, projectId, createdAt(sort: Desc), id(sort: Desc)], map: "shareable_versions_owner_history_idx")
+  @@index([templateRevisionId, templateId], map: "shareable_versions_template_idx")
+  @@map("shareable_calendar_versions")
+  @@schema("lumical")
+}
+
+model FinalizationSequence {
+  projectId         String          @id @map("project_id") @db.Uuid
+  ownerId           String          @map("owner_id") @db.Uuid
+  lastVersionNumber Int             @map("last_version_number")
+  project           CalendarProject @relation(fields: [projectId, ownerId], references: [id, ownerId], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([projectId, ownerId])
+  @@map("finalization_sequences")
+  @@schema("lumical")
+}
+
+model ShareableMonthSnapshot {
+  versionId   String                    @map("version_id") @db.Uuid
+  projectId   String                    @map("project_id") @db.Uuid
+  ownerId     String                    @map("owner_id") @db.Uuid
+  monthNumber Int                       @map("month_number") @db.SmallInt
+  caption     String?
+  version     ShareableCalendarVersion  @relation(fields: [versionId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+  images      ShareableMediaReference[]
+
+  @@id([versionId, monthNumber])
+  @@unique([versionId, projectId, ownerId, monthNumber], map: "shareable_months_scope_key")
+  @@map("shareable_month_snapshots")
+  @@schema("lumical")
+}
+
+model ShareableSpecialDateSnapshot {
+  id        String                   @id @default(uuid()) @db.Uuid
+  versionId String                   @map("version_id") @db.Uuid
+  projectId String                   @map("project_id") @db.Uuid
+  ownerId   String                   @map("owner_id") @db.Uuid
+  eventDate DateTime                 @map("event_date") @db.Date
+  title     String
+  note      String?
+  version   ShareableCalendarVersion @relation(fields: [versionId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([versionId, eventDate, id], map: "shareable_dates_calendar_idx")
+  @@map("shareable_special_date_snapshots")
+  @@schema("lumical")
+}
+
+model ShareableMediaReference {
+  id                     String                   @id @default(uuid()) @db.Uuid
+  versionId              String                   @map("version_id") @db.Uuid
+  projectId              String                   @map("project_id") @db.Uuid
+  ownerId                String                   @map("owner_id") @db.Uuid
+  assetId                String                   @map("asset_id") @db.Uuid
+  purpose                ShareableMediaPurpose
+  category               MediaCategory
+  contentVersion         Int                      @map("content_version")
+  sourceStorageReference String                   @map("source_storage_reference")
+  storageKey             String                   @map("storage_key")
+  storageGeneration      String                   @map("storage_generation")
+  contentHash            String                   @map("content_hash") @db.VarChar(64)
+  byteLength             Int                      @map("byte_length")
+  mimeType               String                   @map("mime_type")
+  durationMs             Int?                     @map("duration_ms")
+  monthNumber            Int?                     @map("month_number") @db.SmallInt
+  position               Int?                     @db.SmallInt
+  crop                   Json?
+  altText                String?                  @map("alt_text")
+  version                ShareableCalendarVersion @relation(fields: [versionId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+  month                  ShareableMonthSnapshot?  @relation(fields: [versionId, projectId, ownerId, monthNumber], references: [versionId, projectId, ownerId, monthNumber], onDelete: Restrict, onUpdate: Restrict)
+  asset                  MediaAsset               @relation(fields: [assetId, ownerId], references: [id, ownerId], onDelete: Restrict, onUpdate: Restrict)
+  sourceMappings         ShareableARSnapshot[]    @relation("ShareableAR_source")
+  revealMappings         ShareableARSnapshot[]    @relation("ShareableAR_reveal")
+
+  @@unique([versionId, monthNumber, position], map: "shareable_media_month_position_key")
+  @@unique([id, versionId, purpose, monthNumber, position, contentHash], map: "shareable_media_source_key")
+  @@unique([id, versionId, purpose, contentVersion], map: "shareable_media_reveal_key")
+  @@index([assetId, ownerId], map: "shareable_media_asset_idx")
+  @@index([storageKey, storageGeneration], map: "shareable_media_object_idx")
+  @@map("shareable_media_references")
+  @@schema("lumical")
+}
+
+model ShareableARSnapshot {
+  versionId            String                   @id @map("version_id") @db.Uuid
+  projectId            String                   @map("project_id") @db.Uuid
+  ownerId              String                   @map("owner_id") @db.Uuid
+  sourceRevision       Int                      @map("source_revision")
+  monthNumber          Int                      @map("month_number") @db.SmallInt
+  sourceReferenceId    String                   @map("source_reference_id") @db.Uuid
+  sourcePurpose        ShareableMediaPurpose    @default(MONTH_IMAGE) @map("source_purpose")
+  sourcePosition       Int                      @default(0) @map("source_position") @db.SmallInt
+  sourceHash           String                   @map("source_hash") @db.VarChar(64)
+  pixelDigest          String                   @map("pixel_digest") @db.VarChar(64)
+  region               Json
+  compiler             String
+  transform            String
+  artifactId           String                   @map("artifact_id") @db.Uuid
+  targetId             String                   @map("target_id") @db.Uuid
+  artifactBytes        Bytes                    @map("artifact_bytes")
+  artifactDigest       String                   @map("artifact_digest") @db.VarChar(64)
+  preparedAt           DateTime                 @map("prepared_at") @db.Timestamptz(3)
+  mappingDigest        String                   @map("mapping_digest") @db.VarChar(64)
+  mappingConfirmedAt   DateTime                 @map("mapping_confirmed_at") @db.Timestamptz(3)
+  revealReferenceId    String                   @map("reveal_reference_id") @db.Uuid
+  revealPurpose        ShareableMediaPurpose    @default(AR_REVEAL) @map("reveal_purpose")
+  revealContentVersion Int                      @map("reveal_content_version")
+  readableText         String                   @map("readable_text")
+  version              ShareableCalendarVersion @relation(fields: [versionId, projectId, ownerId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+  source               ShareableMediaReference  @relation("ShareableAR_source", fields: [sourceReferenceId, versionId, sourcePurpose, monthNumber, sourcePosition, sourceHash], references: [id, versionId, purpose, monthNumber, position, contentHash], onDelete: Restrict, onUpdate: Restrict, map: "shareable_ar_source_fkey")
+  reveal               ShareableMediaReference  @relation("ShareableAR_reveal", fields: [revealReferenceId, versionId, revealPurpose, revealContentVersion], references: [id, versionId, purpose, contentVersion], onDelete: Restrict, onUpdate: Restrict, map: "shareable_ar_reveal_fkey")
+
+  @@unique([versionId, projectId, ownerId], map: "shareable_ar_scope_key")
+  @@map("shareable_ar_snapshots")
+  @@schema("lumical")
+}
+
+model FinalizationIntent {
+  actorId       String                   @map("actor_id") @db.Uuid
+  operation     String
+  keyDigest     String                   @map("key_digest") @db.VarChar(64)
+  requestDigest String                   @map("request_digest") @db.VarChar(64)
+  versionId     String                   @unique @map("version_id") @db.Uuid
+  projectId     String                   @map("project_id") @db.Uuid
+  createdAt     DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  version       ShareableCalendarVersion @relation(fields: [versionId, projectId, actorId], references: [id, projectId, ownerId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([actorId, operation, keyDigest])
+  @@unique([versionId, projectId, actorId], map: "finalization_intents_version_scope_key")
+  @@map("finalization_intents")
   @@schema("lumical")
 }

@@ -29,6 +29,11 @@ export class PrismaTransactions extends Transactions {
     return client;
   }
 
+  assertNoActiveTransaction(): void {
+    if (this.activeContext.getStore())
+      throw new Error('This command must own the transaction commit.');
+  }
+
   async run<T>(work: (context: TransactionContext) => Promise<T>): Promise<T> {
     const active = this.activeContext.getStore();
     if (active) {

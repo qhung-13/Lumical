@@ -1,3 +1,37 @@
+# I18 — Optional Stretch Scope
+
+Revision 2026-11-23. Current priority: **P2 / OPTIONAL**. Current item status: **DEFERRED**. Không implementation/completion claim. Scope deferral đã được Project Lead xác nhận; không cần xin lại approval để bỏ khỏi Core gate.
+
+## Current Scope and Dependency Applicability
+
+Primary Owner: **LEAD**. Reviewer: **LEAD**, independent teammate cho LEAD-owned work. Supporting Members và per-task owners giữ nguyên như original body bên dưới.
+
+Objective/deliverables/exclusions/testing/acceptance/integration risks/DoD của original workstream vẫn giữ nguyên cho future P2 admission. Current DEFERRED status và priority ở banner/table này supersede TODO/P0/required-supporting hoặc câu xin scope deferral trong original body. Không xóa hoặc hạ technical acceptance.
+
+Hard dependencies khi re-admit: stable accepted P0, controlled P1 backlog và specific optional scope admission. Soft dependencies: reviewed DTO fixtures và test preparation chỉ khi có capacity, không lấy Core capacity. Không có outgoing hard dependency từ workstream này vào I11/I12/I19/I20.
+
+Expected API/DB impact: UNKNOWN cho tới khi chọn extension; contract/model/tests phải được review riêng. Không schema/migration change trong planning này. Existing Commerce tables/constraints vẫn bảo toàn.
+
+**Optional admission:** I18 không phải Core critical-path node.
+
+## Task Disposition
+
+| Task | Disposition | Priority | Owner |
+| --- | --- | --- | --- |
+| I18-P01 | KEEP | P2 / OPTIONAL | LEAD |
+| I18-P02 | KEEP | P2 / OPTIONAL | MEMBER_2 |
+| I18-P03 | KEEP | P2 / OPTIONAL | MEMBER_4 |
+
+
+## Preserved Original Plan
+
+Nội dung dưới là retained backlog specification, không current scheduling authority. Exact pre-edit bytes có trong [R04 history](history/R04-before-I08-I20-replanning/I18-p2-stretch-optional.md). Links trong body vẫn resolve ở original directory. Đọc original task Status như historical value; current statuses tất cả DEFERRED theo table trên.
+
+---
+
+<details>
+<summary>Original backlog scope, task bodies and acceptance</summary>
+
 # I18 — P2 Stretch (optional)
 
 ## Summary
@@ -190,3 +224,5 @@ Use safe synthetic content and redacted evidence. Fake adapters accelerate deter
 Capacity pressure can silently turn optional enhancement into a mandatory dependency. P2 contracts/models are deliberately unspecified; do not invent them as part of this plan. Stable P0/P1 and specific approval are genuine admission gates.
 
 Authority ambiguity is reported as **AUTHORITY CLARIFICATION REQUIRED** and pauses only the affected decision. This planning task changes no authority, application, dependency or runtime file.
+
+</details>

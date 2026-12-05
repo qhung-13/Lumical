@@ -5,6 +5,7 @@ import type { ProjectPreview } from '../../api/projects';
 import { createSavedCalendarPreview, isCivilDateInYear, PreviewSnapshotError, type SavedCalendarPreview } from './saved-calendar-preview-model';
 import { SavedCalendarPreview as Preview } from './saved-calendar-preview';
 import { finalizationHandoffHref } from './finalization-handoff';
+import { clearPreviewAcknowledgement, previewAcknowledgementSnapshot, writePreviewAcknowledgement } from './finalization-recovery';
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
@@ -123,6 +124,16 @@ describe('saved calendar preview', () => {
     await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 5' }));
     rerender(<Preview snapshot={{ ...working, projectVersion: 5, projectId: 'different-project' }} locale="en" actorId="owner-b" />);
     expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
+  });
+
+  it('clears only the affected actor and Project acknowledgement after a terminal Preview failure', () => {
+    writePreviewAcknowledgement({ actorId: 'owner-a', projectId: 'project', reviewedProjectVersion: 4 });
+    writePreviewAcknowledgement({ actorId: 'owner-b', projectId: 'project', reviewedProjectVersion: 4 });
+
+    clearPreviewAcknowledgement('owner-a', 'project');
+
+    expect(previewAcknowledgementSnapshot('owner-a', 'project')).toBeNull();
+    expect(previewAcknowledgementSnapshot('owner-b', 'project')).toBe(4);
   });
 
   it('enables the typed handoff only after current-revision review and authoritative content readiness', async () => {

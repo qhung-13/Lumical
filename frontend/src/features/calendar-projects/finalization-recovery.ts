@@ -88,6 +88,13 @@ export function writePreviewAcknowledgement(ack: PreviewAcknowledgement): void {
   notifyRecoveryChanged();
 }
 
+/** A terminal Preview read failure means the previously reviewed snapshot can no longer authorize handoff. */
+export function clearPreviewAcknowledgement(actorId: string, projectId: string): void {
+  if (!actorId || actorId === 'anonymous' || !projectId) return;
+  try { browserStorage()?.removeItem(acknowledgementStorageKey(actorId, projectId)); } catch { /* storage may be unavailable */ }
+  notifyRecoveryChanged();
+}
+
 export function previewAcknowledgementSnapshot(actorId: string, projectId: string): number | null {
   if (!actorId || actorId === 'anonymous' || !projectId) return null;
   try {

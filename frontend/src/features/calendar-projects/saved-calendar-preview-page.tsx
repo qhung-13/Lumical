@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ProjectApiError, projectApi, projectPreviewOptions } from '../../api/projects';
 import { Button } from '../../design-system/primitives/button';
@@ -12,6 +12,7 @@ import { savedCalendarPreviewFromDto } from './saved-calendar-preview-model';
 import { savedCalendarPreviewCopy } from './saved-calendar-preview-copy';
 import { SavedCalendarPreview } from './saved-calendar-preview';
 import styles from './projects.module.css';
+import { clearPreviewAcknowledgement } from './finalization-recovery';
 
 export function SavedCalendarPreviewPage({ id }: { id: string }) {
   const { manager, state } = useIdentity();
@@ -19,9 +20,19 @@ export function SavedCalendarPreviewPage({ id }: { id: string }) {
   const copy = projectCopy[locale];
   const previewCopy = savedCalendarPreviewCopy[locale];
   const actorId = state.principal?.id ?? 'anonymous';
+  const lastAuthenticatedActorId = useRef(actorId === 'anonymous' ? null : actorId);
   const api = useMemo(() => projectApi({ csrf: manager.csrfToken, epoch: manager.requestEpoch, unauthorized: manager.invalidate }), [manager]);
   const query = useQuery({ ...projectPreviewOptions(actorId, id, api), enabled: state.phase === 'authenticated' });
   const errorStatus = query.error instanceof ProjectApiError ? query.error.status : undefined;
+  useEffect(() => {
+    // Terminal read failures invalidate the snapshot the owner acknowledged. A later
+    // successful refresh must require a fresh review before enabling the handoff.
+    if (state.phase === 'authenticated') lastAuthenticatedActorId.current = actorId;
+    if (query.isError && [401, 403, 404, 412].includes(errorStatus ?? 0)) {
+      const failedActorId = state.phase === 'authenticated' ? actorId : lastAuthenticatedActorId.current;
+      if (failedActorId) clearPreviewAcknowledgement(failedActorId, id);
+    }
+  }, [actorId, errorStatus, id, query.isError, state.phase]);
   const conflict = errorStatus === 412;
   const stale = query.isError && !!query.data && errorStatus !== undefined && errorStatus >= 500;
   const back = `/projects/${encodeURIComponent(id)}`;

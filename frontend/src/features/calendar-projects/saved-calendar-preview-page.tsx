@@ -20,17 +20,31 @@ export function SavedCalendarPreviewPage({ id }: { id: string }) {
   const copy = projectCopy[locale];
   const previewCopy = savedCalendarPreviewCopy[locale];
   const actorId = state.principal?.id ?? 'anonymous';
-  const lastAuthenticatedActorId = useRef(actorId === 'anonymous' ? null : actorId);
-  const api = useMemo(() => projectApi({ csrf: manager.csrfToken, epoch: manager.requestEpoch, unauthorized: manager.invalidate }), [manager]);
+  const previousAuthenticatedActor = useRef<string | null>(null);
+  const api = useMemo(() => projectApi({ csrf: manager.csrfToken, epoch: manager.requestEpoch, unauthorized: () => {
+    // SessionManager cancels private queries while invalidating the session. Clear the
+    // review before that cancellation can prevent the 401 from reaching query state.
+    if (actorId !== 'anonymous') clearPreviewAcknowledgement(actorId, id);
+    return manager.invalidate();
+  } }), [actorId, id, manager]);
   const query = useQuery({ ...projectPreviewOptions(actorId, id, api), enabled: state.phase === 'authenticated' });
   const errorStatus = query.error instanceof ProjectApiError ? query.error.status : undefined;
   useEffect(() => {
+    if (state.phase === 'authenticated' && actorId !== 'anonymous') {
+      previousAuthenticatedActor.current = actorId;
+    } else if (state.phase === 'unauthenticated') {
+      // A session bootstrap can cancel the failed Preview query before its 401 reaches
+      // the query error state. Drop that actor's acknowledgement at the confirmed logout.
+      const previousActor = previousAuthenticatedActor.current;
+      if (previousActor) clearPreviewAcknowledgement(previousActor, id);
+      previousAuthenticatedActor.current = null;
+    }
+  }, [actorId, id, state.phase]);
+  useEffect(() => {
     // Terminal read failures invalidate the snapshot the owner acknowledged. A later
     // successful refresh must require a fresh review before enabling the handoff.
-    if (state.phase === 'authenticated') lastAuthenticatedActorId.current = actorId;
-    if (query.isError && [401, 403, 404, 412].includes(errorStatus ?? 0)) {
-      const failedActorId = state.phase === 'authenticated' ? actorId : lastAuthenticatedActorId.current;
-      if (failedActorId) clearPreviewAcknowledgement(failedActorId, id);
+    if (query.isError && [403, 404, 412].includes(errorStatus ?? 0)) {
+      if (actorId !== 'anonymous') clearPreviewAcknowledgement(actorId, id);
     }
   }, [actorId, errorStatus, id, query.isError, state.phase]);
   const conflict = errorStatus === 412;

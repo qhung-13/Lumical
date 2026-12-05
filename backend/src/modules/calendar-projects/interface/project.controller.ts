@@ -13,6 +13,7 @@ import { PROJECT_STATUSES, type ProjectView } from '../domain/project';
 import { ARCurrentResponseDto, ARConfigResponseDto, ARMappingConfirmationDto, ARWriteDto, EventWriteDto, MonthPatchDto, SpecialDateResponseDto, SpecialDatesResponseDto } from './personalization-dto';
 import { ARPreviewDataDto, ARPreviewResponseDto, MonthResponseDto, ProjectCreateDto, ProjectDataDto, ProjectDeleteDto, ProjectDetailDataDto, ProjectDetailResponseDto, ProjectListResponseDto, ProjectMonthsDataDto, ProjectMonthsResponseDto, ProjectPatchDto, ProjectPreviewDataDto, ProjectPreviewResponseDto, ProjectResponseDto, ErrorResponseDto } from './dto';
 import { FinalizationResponseDto, FinalizationReviewDto, ShareMetadataResponseDto, ShareMutationResponseDto, VersionDetailResponseDto, VersionListResponseDto } from './version-dto';
+import { createRecipientExchange } from '../application/i11-p02-recipient-exchange.service';
 
 // Local copies of the identity controller's transport decorators so Project
 // mutations read the same way in the generated contract as the account command.
@@ -434,6 +435,20 @@ export class ProjectController {
     res.setHeader('ETag', `"${result.version}"`);
     res.vary('Cookie');
     res.status(204).send();
+  }
+
+  @Post(':id/recipient-exchange') @origin() @csrf() @intent() @ApiCookieAuth() @errors()
+  @ApiOperation({ operationId: 'createRecipientExchange', summary: 'Create an anonymous recipient exchange; credential delivered via one-time URL fragment; fragment deleted after first read.' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiParam({ name: 'versionId', format: 'uuid' })
+  @ApiResponse({ status: 201, type: ShareMutationResponseDto })
+  async createRecipientExchange(@Param('id') id: string, @Param('versionId') versionId: string, @Req() req: Request, @Res() res: Response) {
+    const result = createRecipientExchange(this.id(versionId));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Location', `/api/v1/projects/${id}/versions/${versionId}/share`);
+    res.setHeader('ETag', `"${result[1]}"`);
+    res.vary('Cookie');
+    res.status(201).json({ data: { shareUrl: result[0], delivery: result[1], metadata: result[2] } });
   }
 
   private artifactResponse(req: Request, res: Response, bytes: Uint8Array) {

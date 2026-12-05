@@ -311,14 +311,46 @@ describe('Project HTTP API and private query contract', () => {
     const versionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     const dto = { versionId, projectId: project.id, versionNumber: 2, sourceProjectRevision: 7, reviewedProjectVersion: 7,
       createdAt: '2026-12-01T10:00:00.000Z', snapshotFormatVersion: 1, title: 'Family', year: 2026, recipientName: 'Ari',
-      template: { revisionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', revisionNumber: 4, name: { vi: 'Mẫu', en: 'Design' }, layout: {}, style: {}, presetId: 'classic' },
-      months: Array.from({ length: 12 }, (_, index) => ({ monthNumber: index + 1, caption: null, images: [] })), specialDates: [],
+      template: { revisionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', revisionNumber: 4, name: { vi: 'Mẫu', en: 'Design' },
+        layout: { version: 1, type: 'PHOTO_FOCUS', monthCount: 12, maxImagesPerMonth: 4 }, style: { version: 1, type: 'CLASSIC' }, presetId: 'classic' },
+      months: Array.from({ length: 12 }, (_, index) => ({ monthNumber: index + 1, caption: null, images: index === 0 ? [{ referenceId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', position: 0, crop: { x: 0.2, y: 0.1, zoom: 1.2 }, altText: 'Family photo', contentPath: `/api/v1/projects/${project.id}/versions/${versionId}/media/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee/content` }] : [] })), specialDates: [],
       ar: { monthNumber: 1, target: { targetId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', artifactPath: `/api/v1/projects/${project.id}/versions/${versionId}/ar/targets/cccccccc-cccc-4ccc-8ccc-cccccccccccc/artifact` },
         reveal: { referenceId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', mediaCategory: 'IMAGE', contentPath: `/api/v1/projects/${project.id}/versions/${versionId}/media/dddddddd-dddd-4ddd-8ddd-dddddddddddd/content`, readableText: 'Reveal' } } };
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response({ data: dto })); const api = projectApi({ csrf: () => undefined, fetcher });
     const result = await api.version(project.id, versionId);
     expect(result.versionId).toBe(versionId); expect(result.months[0].monthNumber).toBe(1);
+    expect(result.template.layout).toEqual({ version: 1, type: 'PHOTO_FOCUS', monthCount: 12, maxImagesPerMonth: 4 });
+    expect(result.template.style).toEqual({ version: 1, type: 'CLASSIC' });
+    expect(result.months[0].images[0].crop).toEqual({ x: 0.2, y: 0.1, zoom: 1.2 });
     expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/projects/${project.id}/versions/${versionId}`);
     expect(projectVersionOptions('owner-a', project.id, versionId, api).queryKey).not.toEqual(projectVersionOptions('owner-b', project.id, versionId, api).queryKey);
+  });
+  it('rejects version responses whose project, version or reviewed revision does not match the request', async () => {
+    const versionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const receipt = { versionId, projectId: project.id, versionNumber: 2, sourceProjectRevision: 7, reviewedProjectVersion: 7, createdAt: '2026-12-01T10:00:00.000Z' };
+    const otherProject = '22222222-2222-4222-8222-222222222222';
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response({ data: { ...receipt, projectId: otherProject } }, 201))
+      .mockResolvedValueOnce(response({ data: { ...receipt, sourceProjectRevision: 6, reviewedProjectVersion: 6 } }, 201))
+      .mockResolvedValueOnce(response({ data: [{ ...receipt, projectId: otherProject }], meta: { nextCursor: null, hasMore: false } }))
+      .mockResolvedValueOnce(response({ data: { ...receipt, projectId: otherProject, snapshotFormatVersion: 1 } }))
+      .mockResolvedValueOnce(response({ data: { ...receipt, versionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', snapshotFormatVersion: 1 } }));
+    const api = projectApi({ csrf: () => 'csrf', fetcher });
+    await expect(api.finalize(project.id, { reviewedProjectVersion: 7 }, 'intent-key', 7)).rejects.toMatchObject({ status: 502, code: 'PROVIDER_UNAVAILABLE' });
+    await expect(api.finalize(project.id, { reviewedProjectVersion: 7 }, 'intent-key-2', 7)).rejects.toMatchObject({ status: 502, code: 'PROVIDER_UNAVAILABLE' });
+    await expect(api.versions(project.id)).rejects.toMatchObject({ status: 502, code: 'PROVIDER_UNAVAILABLE' });
+    await expect(api.version(project.id, versionId)).rejects.toMatchObject({ status: 502, code: 'PROVIDER_UNAVAILABLE' });
+    await expect(api.version(project.id, versionId)).rejects.toMatchObject({ status: 502, code: 'PROVIDER_UNAVAILABLE' });
+  });
+  it('rejects a captured crop that is not a JSON object or null', async () => {
+    const versionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const dto = { versionId, projectId: project.id, versionNumber: 2, sourceProjectRevision: 7, reviewedProjectVersion: 7,
+      createdAt: '2026-12-01T10:00:00.000Z', snapshotFormatVersion: 1, title: 'Family', year: 2026, recipientName: 'Ari',
+      template: { revisionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', revisionNumber: 4, name: { vi: 'Mẫu', en: 'Design' }, layout: { version: 1 }, style: { version: 1 }, presetId: 'classic' },
+      months: Array.from({ length: 12 }, (_, index) => ({ monthNumber: index + 1, caption: null, images: index === 0 ? [{ referenceId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', position: 0, crop: 'invalid', altText: null, contentPath: `/api/v1/projects/${project.id}/versions/${versionId}/media/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee/content` }] : [] })), specialDates: [],
+      ar: { monthNumber: 1, target: { targetId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', artifactPath: `/api/v1/projects/${project.id}/versions/${versionId}/ar/targets/cccccccc-cccc-4ccc-8ccc-cccccccccccc/artifact` },
+        reveal: { referenceId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', mediaCategory: 'IMAGE', contentPath: `/api/v1/projects/${project.id}/versions/${versionId}/media/dddddddd-dddd-4ddd-8ddd-dddddddddddd/content`, readableText: 'Reveal' } } };
+    const api = projectApi({ csrf: () => undefined, fetcher: vi.fn<typeof fetch>().mockResolvedValue(response({ data: dto })) });
+    await expect(api.version(project.id, versionId)).rejects.toMatchObject({ status: 502, code: 'PROVIDER_UNAVAILABLE' });
   });
 });

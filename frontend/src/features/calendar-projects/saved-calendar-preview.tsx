@@ -1,12 +1,13 @@
 'use client';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button } from '../../design-system/primitives/button';
 import type { SavedCalendarPreview, SavedPreviewMonth } from './saved-calendar-preview-model';
 import { savedCalendarPreviewCopy, savedCalendarPreviewMonthNames, savedCalendarPreviewWeekdayLabels, savedCalendarPreviewWeekdays, type PublicPreviewIssueCode } from './saved-calendar-preview-copy';
 import styles from './saved-calendar-preview.module.css';
 import { finalizationHandoffHref } from './finalization-handoff';
+import { previewAcknowledgementSnapshot, subscribeFinalizationRecovery, writePreviewAcknowledgement } from './finalization-recovery';
 
 function daysInMonth(year: number, month: number) { return new Date(year, month, 0).getDate(); }
 function firstWeekday(year: number, month: number) { return (new Date(year, month - 1, 1).getDay() + 6) % 7; }
@@ -49,11 +50,10 @@ export function SavedCalendarPreview({ snapshot, locale, actorId, canReview = tr
   const text = savedCalendarPreviewCopy[locale]; const [mode, setMode] = useState<'year' | 'month'>('year'); const [selected, setSelected] = useState(1);
   const [review, setReview] = useState({ actorId, projectId: snapshot.projectId, projectVersion: snapshot.projectVersion, acknowledged: false, invalidated: false });
   const reviewScopeMatches = review.actorId === actorId && review.projectId === snapshot.projectId && review.projectVersion === snapshot.projectVersion;
-  if (!reviewScopeMatches) {
-    setReview({ actorId, projectId: snapshot.projectId, projectVersion: snapshot.projectVersion, acknowledged: false,
-      invalidated: review.invalidated || review.acknowledged });
-  }
-  const currentReview = reviewScopeMatches && review.acknowledged;
+  const subscribe = useCallback((listener: () => void) => subscribeFinalizationRecovery(listener), []);
+  const getAcknowledgedVersion = useCallback(() => previewAcknowledgementSnapshot(actorId, snapshot.projectId), [actorId, snapshot.projectId]);
+  const acknowledgedVersion = useSyncExternalStore(subscribe, getAcknowledgedVersion, () => null);
+  const currentReview = acknowledgedVersion === snapshot.projectVersion;
   const staleReview = review.invalidated || (review.acknowledged && !reviewScopeMatches);
   const handoffHref = canReview && snapshot.status === 'WORKING' && currentReview && snapshot.readiness.finalizationContentReady
     ? finalizationHandoffHref(snapshot.projectId, snapshot.projectVersion)
@@ -89,7 +89,10 @@ export function SavedCalendarPreview({ snapshot, locale, actorId, canReview = tr
     <section className={styles.review} aria-labelledby="preview-review-title">
       <h2 id="preview-review-title">{text.reviewHeading}</h2>
       <p role="status">{currentReview ? text.reviewConfirmed(snapshot.projectVersion) : staleReview ? text.reviewStale : text.reviewPending}</p>
-      {snapshot.status === 'WORKING' && <Button variant="primary" disabled={!canReview} onClick={() => setReview({ actorId, projectId: snapshot.projectId, projectVersion: snapshot.projectVersion, acknowledged: true, invalidated: false })}>
+      {snapshot.status === 'WORKING' && <Button variant="primary" disabled={!canReview} onClick={() => {
+        writePreviewAcknowledgement({ actorId, projectId: snapshot.projectId, reviewedProjectVersion: snapshot.projectVersion });
+        setReview({ actorId, projectId: snapshot.projectId, projectVersion: snapshot.projectVersion, acknowledged: true, invalidated: false });
+      }}>
         {text.reviewAction(snapshot.projectVersion)}
       </Button>}
       <div className={styles.handoff}>

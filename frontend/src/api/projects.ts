@@ -160,16 +160,19 @@ function validVersionReceipt(value: unknown): boolean {
     Number.isSafeInteger(item.versionNumber) && Number(item.versionNumber) > 0 && Number.isSafeInteger(item.sourceProjectRevision) && Number(item.sourceProjectRevision) > 0 &&
     item.reviewedProjectVersion === item.sourceProjectRevision && typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt));
 }
-function parseVersionReceipt(value: unknown): VersionReceipt {
+function parseVersionReceipt(value: unknown, expected?: { projectId: string; reviewedVersion: number }): VersionReceipt {
   const item = record(record(value).data);
-  if (!validVersionReceipt(item)) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  if (!validVersionReceipt(item) || (expected && (item.projectId !== expected.projectId ||
+      item.sourceProjectRevision !== expected.reviewedVersion || item.reviewedProjectVersion !== expected.reviewedVersion))) {
+    throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  }
   const receipt = item as VersionReceipt;
   return { versionId: receipt.versionId, projectId: receipt.projectId, versionNumber: receipt.versionNumber,
     sourceProjectRevision: receipt.sourceProjectRevision, reviewedProjectVersion: receipt.reviewedProjectVersion, createdAt: receipt.createdAt };
 }
-function parseVersionPage(value: unknown): VersionPage {
+function parseVersionPage(value: unknown, expectedProjectId: string): VersionPage {
   const page = record(value); const meta = record(page.meta);
-  if (!Array.isArray(page.data) || !page.data.every(validVersionReceipt) ||
+  if (!Array.isArray(page.data) || !page.data.every(item => validVersionReceipt(item) && record(item).projectId === expectedProjectId) ||
       !(meta.nextCursor === null || (typeof meta.nextCursor === 'string' && meta.nextCursor.length <= 512)) || typeof meta.hasMore !== 'boolean') {
     throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
   }
@@ -177,9 +180,10 @@ function parseVersionPage(value: unknown): VersionPage {
     sourceProjectRevision: item.sourceProjectRevision, reviewedProjectVersion: item.reviewedProjectVersion, createdAt: item.createdAt })),
     meta: { nextCursor: meta.nextCursor, hasMore: meta.hasMore } } as VersionPage;
 }
-function parseVersionDetail(value: unknown): VersionDetail {
+function parseVersionDetail(value: unknown, expectedProjectId: string, expectedVersionId: string): VersionDetail {
   const item = record(record(value).data);
-  if (!validVersionReceipt(item) || !Number.isSafeInteger(item.snapshotFormatVersion) || Number(item.snapshotFormatVersion) < 1 ||
+  if (!validVersionReceipt(item) || item.projectId !== expectedProjectId || item.versionId !== expectedVersionId ||
+      !Number.isSafeInteger(item.snapshotFormatVersion) || Number(item.snapshotFormatVersion) < 1 ||
       typeof item.title !== 'string' || typeof item.year !== 'number' || !Number.isInteger(item.year) || item.year < 1 || item.year > 9999 ||
       typeof item.recipientName !== 'string' || !Array.isArray(item.months) || item.months.length !== 12 || !Array.isArray(item.specialDates)) {
     throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
@@ -189,14 +193,15 @@ function parseVersionDetail(value: unknown): VersionDetail {
       typeof template.presetId !== 'string' || template.presetId.length < 1 ||
       (template.name !== undefined && (typeof record(template.name).vi !== 'string' || !record(template.name).vi ||
         typeof record(template.name).en !== 'string' || !record(template.name).en))) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
-  const layout = record(template.layout); const style = record(template.style);
-  if (Object.keys(layout).length > 0 || Object.keys(style).length > 0) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+  record(template.layout); record(template.style);
+  // Layout/style/crop are captured JSON projections. Validate the contract's
+  // object boundary and preserve contents; CR-S04 snapshots are not empty objects.
   const months = item.months.map((raw, index) => {
     const month = record(raw);
     if (month.monthNumber !== index + 1 || !(month.caption === null || typeof month.caption === 'string') || !Array.isArray(month.images) || month.images.length > 4) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
     const images = month.images.map(rawImage => {
       const image = record(rawImage);
-      const cropIsAllowed = image.crop === null || (!!image.crop && typeof image.crop === 'object' && !Array.isArray(image.crop) && Object.keys(image.crop).length === 0);
+      const cropIsAllowed = image.crop === null || (!!image.crop && typeof image.crop === 'object' && !Array.isArray(image.crop));
       if (typeof image.referenceId !== 'string' || !uuid.test(image.referenceId) || !Number.isInteger(image.position) || Number(image.position) < 0 || Number(image.position) > 3 ||
           !(image.altText === null || typeof image.altText === 'string') || !cropIsAllowed ||
           image.contentPath !== `/api/v1/projects/${item.projectId}/versions/${item.versionId}/media/${image.referenceId}/content`) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
@@ -322,14 +327,17 @@ export function projectApi(options: ProjectApiOptions) {
     },
     detail: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}`, 'GET', value => parseProject(value, true) as ProjectDetail, signal),
     preview: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/preview`, 'GET', parseProjectPreview, signal),
-    finalize: (id: string, body: FinalizationReview, key: string, version: number) => request(`/projects/${encodeURIComponent(id)}/finalizations`, 'POST', parseVersionReceipt, undefined, body, key, version),
+    finalize: (id: string, body: FinalizationReview, key: string, version: number) => request(`/projects/${encodeURIComponent(id)}/finalizations`, 'POST', value => {
+      if (body.reviewedProjectVersion !== version) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);
+      return parseVersionReceipt(value, { projectId: id, reviewedVersion: body.reviewedProjectVersion });
+    }, undefined, body, key, version),
     versions: (id: string, query: VersionListQuery = {}, signal?: AbortSignal) => {
       const params = new URLSearchParams();
       if (query.cursor) params.set('cursor', query.cursor);
       if (query.limit !== undefined) params.set('limit', String(query.limit));
-      return request(`/projects/${encodeURIComponent(id)}/versions${params.size ? `?${params}` : ''}`, 'GET', parseVersionPage, signal);
+      return request(`/projects/${encodeURIComponent(id)}/versions${params.size ? `?${params}` : ''}`, 'GET', value => parseVersionPage(value, id), signal);
     },
-    version: (id: string, versionId: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}`, 'GET', parseVersionDetail, signal),
+    version: (id: string, versionId: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}`, 'GET', value => parseVersionDetail(value, id, versionId), signal),
     months: (id: string, signal?: AbortSignal) => request(`/projects/${encodeURIComponent(id)}/months`, 'GET', value => {
       const data = record(record(value).data);
       if (typeof data.projectVersion !== 'number' || !Number.isSafeInteger(data.projectVersion) || data.projectVersion < 1 || !Array.isArray(data.months) || data.months.length !== 12) throw new ProjectApiError('PROVIDER_UNAVAILABLE', 502);

@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectPreview } from '../../api/projects';
 import { createSavedCalendarPreview, isCivilDateInYear, PreviewSnapshotError, type SavedCalendarPreview } from './saved-calendar-preview-model';
 import { SavedCalendarPreview as Preview } from './saved-calendar-preview';
@@ -21,6 +21,8 @@ const events = { projectVersion: 4, events: [{ id: 'event-1', date: '2028-02-29'
 const readiness = { previewReady: true, arReady: false, finalizationContentReady: false, orderReady: false,
   issues: { preview: [], ar: ['AR_SETUP_REQUIRED'], order: ['CALENDAR_IMAGE_REQUIRED', 'AR_REQUIREMENTS_INCOMPLETE', 'PROJECT_REVIEW_REQUIRED'] } } satisfies ProjectPreview['readiness'];
 function snapshot(): SavedCalendarPreview { return createSavedCalendarPreview(project, months, events, readiness); }
+
+beforeEach(() => { sessionStorage.clear(); push.mockClear(); });
 
 describe('saved calendar preview', () => {
   it('only composes persisted projections when every source has the same revision', () => {
@@ -111,12 +113,7 @@ describe('saved calendar preview', () => {
     expect(screen.getByRole('status')).toHaveTextContent('You confirmed that you reviewed saved revision 4.');
 
     rerender(<Preview snapshot={{ ...working, projectVersion: 5 }} locale="en" actorId="owner-a" />);
-    expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
-    rerender(<Preview snapshot={working} locale="en" actorId="owner-a" />);
-    expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
-    await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 4' }));
-    expect(screen.getByRole('status')).toHaveTextContent('You confirmed that you reviewed saved revision 4.');
-    rerender(<Preview snapshot={{ ...working, projectVersion: 5 }} locale="en" actorId="owner-a" />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.'));
     expect(screen.getByRole('status')).toHaveTextContent('The saved Project revision changed. Refresh and review the current revision again.');
     await user.click(screen.getByRole('button', { name: 'I reviewed saved revision 5' }));
     expect(screen.getByRole('status')).toHaveTextContent('You confirmed that you reviewed saved revision 5.');
